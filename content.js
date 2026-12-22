@@ -32,6 +32,7 @@ window.SITE = {
   //   lines(정돈되는 줄), ripple(물결), bloom(겹친 고리), dots(점 격자), helix(나선) 중 하나
   // image: 직접 찍은 사진이나 화면을 쓰려면 파일 이름을 적습니다. 예: "images/project1.jpg"
   // shot: 상세 창에만 보이는 결과물 화면(가로 세로 2:1). shotAlt에는 그 화면을 설명하는 글을 적습니다.
+  // poster: 세로로 긴 포스터(A4 비율). 누르면 새 탭에서 크게 열립니다. posterAlt에는 설명을 적습니다.
   // link: 결과물 주소 하나. 여러 개면 link 대신 links에 이름과 주소를 적습니다.
   // press: 소개된 기사 목록. from(매체), title(제목), date(날짜), url(원문 주소)을 적습니다.
   projects: [
@@ -69,6 +70,8 @@ window.SITE = {
     },
     {
       id: "manager-ai",
+      poster: "images/manager-ai.webp",
+      posterAlt: "관리자(실·과장) 대상 AI 특강 포스터. 2026년 11월 2일부터 3일까지 부산대 정보화교육관",
       title: "관리자 AI 특강",
       kind: "업무",
       category: "AI 교육",

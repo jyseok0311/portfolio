@@ -251,6 +251,8 @@ dialog h2:focus-visible { outline: 0; }
 #detail h2 { font-size: clamp(32px, 4vw, 44px); }
 #detail .picture { margin: 18px 0; }
 #detail .shot { display: block; width: 100%; height: auto; margin: 0 0 30px; border-radius: 12px; background: #ffffff14; box-shadow: 0 0 0 1px #ffffff24; }
+#detail .poster { display: block; width: min(100%, 340px); margin: 0 auto 30px; text-align: center; font-size: 15px; color: var(--soft); }
+#detail .poster img { display: block; width: 100%; height: auto; margin-bottom: 10px; border-radius: 12px; background: #ffffff14; box-shadow: 0 0 0 1px #ffffff24; }
 #detail .lead { margin: 10px 0 30px; font-size: 20px; line-height: 1.55; text-wrap: pretty; }
 /* 소제목은 왼쪽, 내용은 오른쪽에 놓아 훑어보기 쉽게 한다 */
 .part { display: grid; grid-template-columns: 116px minmax(0, 1fr); gap: 4px 20px; padding: 18px 0; border-top: 1px solid #ffffff24; }

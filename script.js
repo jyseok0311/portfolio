@@ -50,7 +50,10 @@
     $("detail-title").textContent = p.title;
     const body = $("detail-body");
     body.replaceChildren(...(p.image ? [picture(p)] : []), el("p", { className: "lead", textContent: p.summary }),
-      ...(p.shot ? [el("img", { className: "shot", src: p.shot, alt: p.shotAlt || `${p.title} 화면`, width: 1280, height: 640 })] : []));
+      ...(p.shot ? [el("img", { className: "shot", src: p.shot, alt: p.shotAlt || `${p.title} 화면`, width: 1280, height: 640 })] : []),
+      ...(p.poster ? [el("a", { className: "poster", href: p.poster, target: "_blank", rel: "noopener", title: "포스터 크게 보기" },
+        el("img", { src: p.poster, alt: p.posterAlt || `${p.title} 포스터`, width: 1400, height: 1980 }),
+        el("span", { textContent: "포스터 크게 보기" }))] : []));
     [["풀려던 문제", p.problem], ["한 일", p.work], ["달라진 점", p.result]].forEach(([h, text]) => {
       if (text) body.append(el("div", { className: "part" }, el("h3", { textContent: h }), el("p", { textContent: text })));
     });
