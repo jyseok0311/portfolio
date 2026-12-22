@@ -16,7 +16,7 @@
 
   // 프로젝트 상세
   const openProject = (p) => {
-    $("detail-meta").textContent = `${p.category}, ${p.year}년`;
+    $("detail-meta").textContent = `${p.kind} 프로젝트, ${p.category}, ${p.year}년`;
     $("detail-title").textContent = p.title;
     const body = $("detail-body");
     body.replaceChildren(...(p.image ? [picture(p)] : []), el("p", { className: "lead", textContent: p.summary }));
@@ -51,6 +51,8 @@
       // 좁은 화면의 소개는 글이 화면을 채우므로 나선 대신 옅은 배경 입자를 쓴다.
       if (best?.about && innerWidth <= 860) best.scene = "field";
       if (best) post(best);
+      // 첫 화면의 입력창과 겹치지 않게 분야 메뉴는 프로젝트에 들어선 뒤 나타난다.
+      document.body.classList.toggle("at-hero", best?.scene === "hero");
       document.body.classList.toggle("on-hero", scrollY < $("top").offsetHeight - 72);
     });
   };
@@ -85,10 +87,19 @@
   stage.addEventListener("load", syncScene);
   $("motion").onclick = $("motion-row").onclick = () => post({ toggle: true });
 
+  // 고른 분야 위에 놓이는 유리 방울을 옮긴다.
+  const moveDrop = () => {
+    const box = $("filters"), b = box.querySelector('[aria-pressed="true"]');
+    if (!b) return;
+    box.style.setProperty("--x", `${b.offsetLeft}px`);
+    box.style.setProperty("--w", `${b.offsetWidth}px`);
+    box.scrollLeft = b.offsetLeft - (box.clientWidth - b.offsetWidth) / 2;
+  };
+
   // 프로젝트 목록과 분야 필터
-  const showProjects = (category) => {
+  const showProjects = (view) => {
     $("project-list").replaceChildren(...S.projects
-      .filter((p) => category === "전체" || p.category === category)
+      .filter((p) => view === "전체" || p.kind === view || p.category === view)
       .map((p) => {
         const more = el("button", { type: "button", className: "button", textContent: "자세히 보기" });
         more.setAttribute("aria-label", `${p.title} 자세히 보기`);
@@ -97,7 +108,7 @@
           el("div", { className: "project-text" },
             el("h3", { textContent: p.title }),
             el("p", { className: "p-sub", textContent: p.summary }),
-            el("p", { className: "p-meta" }, el("span", { textContent: p.category }), el("span", { textContent: p.year })),
+            el("p", { className: "p-meta" }, el("span", { textContent: `${p.kind} 프로젝트` }), el("span", { textContent: p.category }), el("span", { textContent: p.year })),
             more));
         if (p.image) li.append(picture(p));
         li.dataset.scene = p.image ? "field" : p.cover;
@@ -107,16 +118,25 @@
       }));
     syncScene();
   };
-  ["전체", ...new Set(S.projects.map((p) => p.category))].forEach((c, i) => {
+  // 앞쪽은 업무와 개인, 가는 선 뒤쪽은 분야
+  const kinds = ["전체", "업무", "개인"];
+  [...kinds, ...new Set(S.projects.map((p) => p.category))].forEach((c, i) => {
     const b = el("button", { type: "button", textContent: c });
     b.setAttribute("aria-pressed", String(i === 0));
+    if (i > 0 && i < kinds.length) b.setAttribute("aria-label", `${c} 프로젝트`);
+    if (i === kinds.length) b.className = "after-line";
     b.onclick = () => {
       [...$("filters").children].forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+      moveDrop();
       showProjects(c);
+      // 아래쪽을 보다가 분야를 바꾸면 새 목록의 처음으로 간다.
+      if ($("projects").getBoundingClientRect().top < 0) $("projects").scrollIntoView();
     };
     $("filters").append(b);
   });
   showProjects("전체");
+  new ResizeObserver(moveDrop).observe($("filters").firstChild);
+  addEventListener("resize", moveDrop);
 
   // 경력, 글, 연락처
   S.career.forEach((c) => $("career-list").append(el("li", {},
@@ -164,10 +184,14 @@
   };
   const closeAll = () => { drops.forEach((d) => setDrop(d, false)); setMenu(false); };
 
-  S.projects.forEach((p) => {
-    const a = el("a", { href: "#projects", textContent: p.title });
-    a.onclick = () => openProject(p);
-    $("drop-projects").append(a);
+  ["업무", "개인"].forEach((kind) => {
+    $("drop-projects").append(el("div", { className: "drop-group" },
+      el("p", { textContent: `${kind} 프로젝트` }),
+      ...S.projects.filter((p) => p.kind === kind).map((p) => {
+        const a = el("a", { href: "#projects", textContent: p.title });
+        a.onclick = () => openProject(p);
+        return a;
+      })));
   });
   // 지금 화면 가운데에 있는 구역을 메뉴에 표시한다.
   const marks = [...nav.querySelectorAll("[data-for]")];
@@ -205,8 +229,8 @@
   // 검색
   const items = [
     ...S.projects.map((p) => ({
-      title: p.title, note: `프로젝트, ${p.category}`,
-      text: [p.title, p.category, p.summary, p.problem, p.work, p.result].join(" "),
+      title: p.title, note: `${p.kind} 프로젝트, ${p.category}`,
+      text: [p.title, `${p.kind} 프로젝트`, p.category, p.summary, p.problem, p.work, p.result].join(" "),
       go: () => openProject(p)
     })),
     ...S.posts.map((p) => ({
@@ -244,4 +268,54 @@
       if (e.target === d && outside) d.close();
     });
   });
+
+  // 리퀴드 글라스: 유리 가장자리에서 뒤 화면이 휘어 보이게 한다.
+  // 배경에 굴절 필터를 쓸 수 있는 크롬 계열 PC에서만 켜고, 나머지는 CSS의 흐림과 반사광만 쓴다.
+  const bends = navigator.userAgentData?.brands.some((b) => b.brand === "Chromium")
+    && matchMedia("(pointer: fine)").matches
+    && !matchMedia("(prefers-reduced-transparency: reduce)").matches;
+  if (bends) {
+    const NS = "http://www.w3.org/2000/svg", BEZEL = 18, BEND = 46;
+    const svg = document.createElementNS(NS, "svg");
+    svg.setAttribute("aria-hidden", "true");
+    svg.style.cssText = "position:absolute;width:0;height:0";
+    document.body.append(svg);
+    const make = (tag, attrs, parent) => {
+      const n = document.createElementNS(NS, tag);
+      Object.entries(attrs).forEach(([k, v]) => n.setAttribute(k, v));
+      parent.append(n);
+      return n;
+    };
+    // 가장자리에 가까울수록 안쪽 그림을 끌어오도록, 방향을 빨강(가로)과 초록(세로)에 담는다.
+    const bendMap = (w, h, radius) => {
+      const c = el("canvas", { width: w, height: h }), x = c.getContext("2d"), img = x.createImageData(w, h);
+      const rad = Math.min(radius, w / 2, h / 2);
+      for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+        const px = i + 0.5 - w / 2, py = j + 0.5 - h / 2;
+        const qx = Math.abs(px) - (w / 2 - rad), qy = Math.abs(py) - (h / 2 - rad);
+        const len = Math.hypot(Math.max(qx, 0), Math.max(qy, 0));
+        const depth = rad - len - Math.min(Math.max(qx, qy), 0);
+        const f = Math.max(0, 1 - Math.max(depth, 0) / BEZEL) ** 2;
+        const nx = qx > 0 && qy > 0 ? qx / len : qx > qy ? 1 : 0, ny = qx > 0 && qy > 0 ? qy / len : qx > qy ? 0 : 1;
+        img.data.set([128 - 127 * f * nx * Math.sign(px), 128 - 127 * f * ny * Math.sign(py), 128, 255], (j * w + i) * 4);
+      }
+      x.putImageData(img, 0, 0);
+      return c.toDataURL();
+    };
+    document.querySelectorAll(".glass").forEach((n, i) => {
+      let filter, size = "";
+      new ResizeObserver(() => {
+        const w = Math.round(n.offsetWidth), h = Math.round(n.offsetHeight);
+        if (!w || !h || size === `${w},${h}`) return;
+        size = `${w},${h}`;
+        if (w * h > 200000) { n.style.removeProperty("--lens"); return; }
+        filter?.remove();
+        const id = `lens-${i}-${w}-${h}`, area = { x: 0, y: 0, width: w, height: h };
+        filter = make("filter", { id, filterUnits: "userSpaceOnUse", "color-interpolation-filters": "sRGB", ...area }, svg);
+        make("feImage", { href: bendMap(w, h, parseFloat(getComputedStyle(n).borderTopLeftRadius)), result: "map", preserveAspectRatio: "none", ...area }, filter);
+        make("feDisplacementMap", { in: "SourceGraphic", in2: "map", scale: BEND, xChannelSelector: "R", yChannelSelector: "G" }, filter);
+        n.style.setProperty("--lens", `url(#${id})`);
+      }).observe(n);
+    });
+  }
 })();

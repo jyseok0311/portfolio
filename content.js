@@ -21,6 +21,7 @@ window.SITE = {
     { label: "GitHub", url: "https://github.com/jyseok0311" }
   ],
 
+  // kind: "업무" 또는 "개인". 화면 아래 메뉴에서 나눠 볼 때 쓰입니다.
   // cover: 프로젝트를 지날 때 입자가 모이는 모양.
   //   lines(정돈되는 줄), ripple(물결), bloom(겹친 고리), dots(점 격자), helix(나선) 중 하나
   // image: 직접 찍은 사진이나 화면을 쓰려면 파일 이름을 적습니다. 예: "images/project1.jpg"
@@ -28,6 +29,7 @@ window.SITE = {
   projects: [
     {
       title: "AI 마에스트로",
+      kind: "업무",
       category: "AI 교육",
       year: "2026",
       cover: "bloom",
@@ -44,6 +46,7 @@ window.SITE = {
     },
     {
       title: "온라인 부산대",
+      kind: "개인",
       category: "웹 서비스",
       year: "2026",
       cover: "dots",
@@ -56,6 +59,7 @@ window.SITE = {
     },
     {
       title: "관리자 AI 특강",
+      kind: "업무",
       category: "AI 교육",
       year: "2026",
       cover: "lines",
@@ -68,6 +72,7 @@ window.SITE = {
     },
     {
       title: "부산 CCTV 멀티뷰",
+      kind: "개인",
       category: "웹 서비스",
       year: "2026",
       cover: "ripple",
@@ -80,6 +85,7 @@ window.SITE = {
     },
     {
       title: "AX 정책동향 분석",
+      kind: "업무",
       category: "정책 연구",
       year: "2026",
       cover: "lines",
@@ -92,6 +98,7 @@ window.SITE = {
     },
     {
       title: "대학 패널 데이터",
+      kind: "개인",
       category: "데이터 분석",
       year: "2026",
       cover: "helix",
@@ -104,6 +111,7 @@ window.SITE = {
     },
     {
       title: "동남권 대학 비교",
+      kind: "업무",
       category: "정책 연구",
       year: "2024",
       cover: "bloom",

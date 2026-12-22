@@ -16,15 +16,14 @@
 
   <header class="header">
     <div class="brand"><a href="#top" data-text="name"></a><span data-text="role"></span></div>
-    <button class="menu-button" type="button" aria-expanded="false" aria-controls="nav" aria-label="메뉴 열기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5h16"/><path d="M4 15.5h16"/></svg></button>
-    <nav class="nav" id="nav" aria-label="주 메뉴">
+    <nav class="nav glass" id="nav" aria-label="주 메뉴">
       <div class="drop">
         <button type="button" aria-expanded="false" aria-controls="drop-projects" data-for="projects">프로젝트<svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></button>
-        <div class="drop-panel" id="drop-projects"></div>
+        <div class="drop-panel glass" id="drop-projects"></div>
       </div>
       <div class="drop">
         <button type="button" aria-expanded="false" aria-controls="drop-about" data-for="about">소개<svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></button>
-        <div class="drop-panel" id="drop-about">
+        <div class="drop-panel glass" id="drop-about">
           <a href="#about">나에 대해</a>
           <a href="#career">경력</a>
         </div>
@@ -33,11 +32,14 @@
       <a href="#contact" data-for="contact">연락</a>
       <button class="motion-row" id="motion-row" type="button">움직임과 소리 끄기</button>
     </nav>
-    <button class="search-button" type="button" id="open-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/></svg>검색</button>
+    <div class="tools glass">
+      <button class="search-button" type="button" id="open-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/></svg>검색</button>
+      <button class="menu-button" type="button" aria-expanded="false" aria-controls="nav" aria-label="메뉴 열기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5h16"/><path d="M4 15.5h16"/></svg></button>
+    </div>
   </header>
 
   <iframe class="stage" id="stage" src="flower.html" title="소리꽃: 한글을 쓰면 꽃과 소리로 피어나는 작품" allow="autoplay"></iframe>
-  <button class="motion" id="motion" type="button" aria-label="움직임 멈추기">
+  <button class="motion glass" id="motion" type="button" aria-label="움직임 멈추기">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg>
   </button>
 
@@ -55,9 +57,11 @@
     <section class="section" id="projects">
       <div class="section-head">
         <h2>프로젝트</h2>
-        <div class="filters" id="filters" role="group" aria-label="분야별로 보기"></div>
       </div>
       <ul class="project-list" id="project-list"></ul>
+      <div class="filter-bar glass">
+        <div class="filters" id="filters" role="group" aria-label="프로젝트 나눠 보기"></div>
+      </div>
     </section>
 
     <section class="section about-section" id="about" data-scene="helix">
