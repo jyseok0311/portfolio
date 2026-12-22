@@ -63,19 +63,6 @@ window.SITE = {
       ]
     },
     {
-      title: "온라인 부산대",
-      kind: "개인",
-      category: "웹 서비스",
-      year: "2026",
-      cover: "dots",
-      image: "",
-      summary: "브라우저에서 걸어 다니는 부산대 장전캠퍼스 3D 지도",
-      problem: "캠퍼스에 와 보지 않은 사람도 건물과 길, 지형을 직접 걷듯 볼 수 있는 화면을 만들고 싶었습니다.",
-      work: "공개 지도와 지형 고도 자료로 캠퍼스와 금정산을 3D로 옮기고, 날씨와 식단, 공지를 연결했습니다.",
-      result: "설치 없이 웹 주소로 바로 들어갈 수 있게 공개했습니다.",
-      link: "https://online-pnu.vercel.app"
-    },
-    {
       title: "관리자 AI 특강",
       kind: "업무",
       category: "AI 교육",
@@ -101,29 +88,29 @@ window.SITE = {
       ]
     },
     {
-      title: "부산 CCTV 멀티뷰",
-      kind: "개인",
-      category: "웹 서비스",
-      year: "2026",
-      cover: "ripple",
-      image: "",
-      summary: "부산시 공개 교통 CCTV를 여러 대 동시에 보는 웹앱",
-      problem: "기존 사이트에서는 CCTV를 한 번에 하나씩만 볼 수 있었습니다.",
-      work: "부산시가 공개하는 영상을 격자로 띄우고, 사고와 공사 알림, 지도, 주차장 정보를 함께 보여 주도록 만들었습니다.",
-      result: "일반 CCTV 337곳과 스마트교차로 89곳을 한 화면에서 골라 볼 수 있습니다.",
-      link: "https://jyseok0311.github.io/busan-cctv-multiview/"
-    },
-    {
       title: "AX 정책동향 분석",
       kind: "업무",
       category: "정책 연구",
       year: "2026",
-      cover: "lines",
+      cover: "ripple",
       image: "",
       summary: "정부와 대학의 AI 정책을 매주 정리하는 분석보고",
       problem: "AI 정책과 사업 소식이 여러 기관에 흩어져 있어 대학에 필요한 내용을 가려내기 어려웠습니다.",
       work: "동료와 함께 한 주의 정책 발표를 살펴보고, 대학에 의미 있는 내용을 골라 정리합니다.",
       result: "2026년 1월부터 12월까지 매달 이어 왔고, 지금까지 50주분을 냈습니다.",
+      link: ""
+    },
+    {
+      title: "동남권 대학 비교",
+      kind: "업무",
+      category: "정책 연구",
+      year: "2024",
+      cover: "bloom",
+      image: "",
+      summary: "부산·울산·경남 22개 대학의 학생, 취업, 연구를 견준 분석",
+      problem: "지역 안에서 부산대가 맡은 역할과 강점을 판단할 기초 자료가 필요했습니다.",
+      work: "여러 부서의 자료를 모아 전공 계열별 재학생과 취업 현황, 논문 키워드를 분석하고 시각화했습니다.",
+      result: "학사, 취업, 연구를 아우르는 비교 자료를 만들어 대학 정책을 논의할 기초 자료로 제공했습니다.",
       link: ""
     },
     {
@@ -140,17 +127,30 @@ window.SITE = {
       link: "https://jyseok0311.github.io/univ-panel-dashboard/"
     },
     {
-      title: "동남권 대학 비교",
-      kind: "업무",
-      category: "정책 연구",
-      year: "2024",
-      cover: "bloom",
+      title: "부산 CCTV 멀티뷰",
+      kind: "개인",
+      category: "웹 서비스",
+      year: "2026",
+      cover: "ripple",
       image: "",
-      summary: "부산·울산·경남 22개 대학의 학생, 취업, 연구를 견준 분석",
-      problem: "지역 안에서 부산대가 맡은 역할과 강점을 판단할 기초 자료가 필요했습니다.",
-      work: "여러 부서의 자료를 모아 전공 계열별 재학생과 취업 현황, 논문 키워드를 분석하고 시각화했습니다.",
-      result: "학사, 취업, 연구를 아우르는 비교 자료를 만들어 대학 정책을 논의할 기초 자료로 제공했습니다.",
-      link: ""
+      summary: "부산시 공개 교통 CCTV를 여러 대 동시에 보는 웹앱",
+      problem: "기존 사이트에서는 CCTV를 한 번에 하나씩만 볼 수 있었습니다.",
+      work: "부산시가 공개하는 영상을 격자로 띄우고, 사고와 공사 알림, 지도, 주차장 정보를 함께 보여 주도록 만들었습니다.",
+      result: "일반 CCTV 337곳과 스마트교차로 89곳을 한 화면에서 골라 볼 수 있습니다.",
+      link: "https://jyseok0311.github.io/busan-cctv-multiview/"
+    },
+    {
+      title: "온라인 부산대",
+      kind: "개인",
+      category: "웹 서비스",
+      year: "2026",
+      cover: "dots",
+      image: "",
+      summary: "브라우저에서 걸어 다니는 부산대 장전캠퍼스 3D 지도",
+      problem: "캠퍼스에 와 보지 않은 사람도 건물과 길, 지형을 직접 걷듯 볼 수 있는 화면을 만들고 싶었습니다.",
+      work: "공개 지도와 지형 고도 자료로 캠퍼스와 금정산을 3D로 옮기고, 날씨와 식단, 공지를 연결했습니다.",
+      result: "설치 없이 웹 주소로 바로 들어갈 수 있게 공개했습니다.",
+      link: "https://online-pnu.vercel.app"
     }
   ],
 
