@@ -59,6 +59,20 @@
   addEventListener("pointermove", (e) => {
     if (e.pointerType === "mouse") post({ move: [e.clientX, e.clientY, Math.hypot(e.movementX, e.movementY)] });
   }, { passive: true });
+  // 버튼, 링크, 창이 아닌 곳을 누르면 입자가 소리를 낸다. 마우스는 누르는 동안 이어지고, 손가락은 두드릴 때마다 울린다.
+  const quiet = (e) => e.button !== 0 || e.target.closest("a, button, input, label, dialog") || e.clientX >= document.documentElement.clientWidth;
+  let pressing = false;
+  const lift = () => { if (pressing) { pressing = false; post({ up: true }); } };
+  addEventListener("pointerdown", (e) => {
+    if (e.pointerType !== "mouse" || quiet(e)) return;
+    pressing = true;
+    post({ down: [e.clientX, e.clientY] });
+  });
+  ["pointerup", "pointercancel", "blur"].forEach((n) => addEventListener(n, lift));
+  addEventListener("pointermove", (e) => { if (!e.buttons) lift(); }, { passive: true });
+  addEventListener("click", (e) => {
+    if (e.pointerType && e.pointerType !== "mouse" && !quiet(e)) post({ tap: [e.clientX, e.clientY] });
+  });
   addEventListener("message", (e) => {
     if (e.source !== stage.contentWindow) return;
     if (e.data?.ready) syncScene();

@@ -382,6 +382,18 @@ function sound(s){
  s.fin.forEach((f,i)=>tone(f[0],hz(EL[f[0]].d),t+.4+i*.17,v*.55));
 }
 
+/* ───────── 홈페이지: 누르면 울리는 화면 ───────── */
+// 가로는 음높이(오음 두 옥타브), 세로는 오행의 다섯 음색. 누르고 있으면 이어서 울린다.
+const SCALE=EL.map(e=>e.d).sort((a,b)=>a-b);let held=null;
+function chime(x,y,v=.42){
+ if(paused)return;audio();if(!ac)return;later=0;
+ ray=toRay(x,y);stirTo=stir=1;
+ const k=clamp(x/innerWidth*10|0,0,9),e=clamp(y/innerHeight*5|0,0,4);
+ ac.resume().then(()=>tone(e,hz(SCALE[k%5]+(k>4?12:0)),ac.currentTime+.01,v)).catch(()=>{})}
+function press(x,y){held={x,y,t:performance.now()};chime(x,y)}
+const release=()=>{held=null};
+addEventListener('blur',release);
+
 /* ───────── 홈페이지: 구역마다 모이는 모양 ───────── */
 // w, h 모양의 반너비와 반높이 / side 화면 위치(-1 왼쪽, 1 오른쪽) / dim, mdim 밝기(PC, 모바일) / my 모바일 높이 / c 밀도
 const SCN={
@@ -434,6 +446,8 @@ const tell=m=>{if(parent!==self)parent.postMessage(m,'*')};
 addEventListener('message',e=>{
  if(parent===self||e.source!==parent)return;const d=e.data||{};
  if(d.toggle){paused=!paused;rest()}
+ if(d.down)press(...d.down);if(d.up)release();if(d.tap)chime(...d.tap);
+ if(d.move&&held){held.x=d.move[0];held.y=d.move[1]}
  if(d.move){ray=toRay(d.move[0],d.move[1]);stirTo=Math.min(1,stirTo+d.move[2]*.03)}
  if(d.scene){parTo=-d.p*1.1;const ch=go(d.scene);if(self.hold)still(ch)}});
 
@@ -515,12 +529,12 @@ $('why').onclick=()=>$('d').showModal();$('dx').onclick=()=>$('d').close();$('d'
 function toRay(cx,cy){const m=mat(),x=(cx/innerWidth*2-1-offX)*innerWidth/innerHeight/F,y=((1-cy/innerHeight*2)-offs-par)/F,v=[x,y,-1],l=Math.hypot(...v),w=[0,1,2].map(i=>(m[0][i]*v[0]+m[1][i]*v[1]+m[2][i]*v[2])/l),o=[cam.x,cam.y,cam.z].map((c,i)=>c+m[2][i]*cam.d);return [o,w]}
 function pick(cx,cy){const [o,d]=toRay(cx,cy);let b=-1,bd=.6;syl.forEach((s,i)=>{const p=[slotU[i*4]-o[0],slotU[i*4+1]-o[1],slotU[i*4+2]-o[2]],t=p[0]*d[0]+p[1]*d[1]+p[2]*d[2],r=Math.hypot(p[0]-d[0]*t,p[1]-d[1]*t,p[2]-d[2]*t);if(r<bd){bd=r;b=i}});return b}
 const pts=new Map();let moved=0,pin=0,stirTo=0;
-cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);moved=0;pin=0});
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);moved=0;pin=0;if(e.pointerType==='mouse'&&e.button===0&&pick(e.clientX,e.clientY)<0){wake();press(e.clientX,e.clientY)}});
 cv.addEventListener('pointermove',e=>{const o=pts.get(e.pointerId);if(!o){ray=toRay(e.clientX,e.clientY);stirTo=Math.min(1,stirTo+Math.hypot(e.movementX,e.movementY)*.03);return}
- const dx=e.clientX-o[0],dy=e.clientY-o[1];moved+=Math.abs(dx)+Math.abs(dy);pts.set(e.pointerId,[e.clientX,e.clientY]);
+ const dx=e.clientX-o[0],dy=e.clientY-o[1];moved+=Math.abs(dx)+Math.abs(dy);pts.set(e.pointerId,[e.clientX,e.clientY]);if(held){held.x=e.clientX;held.y=e.clientY}
  if(pts.size===2){const [a,b]=[...pts.values()],q=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pin)want.zoom=clamp(want.zoom*pin/q,.35,2.2);pin=q}
  else{want.yaw=want.yaw-dx*.006;want.pit=clamp(want.pit-dy*.005,-1.2,1.2)}});
-const up=e=>{if(!pts.delete(e.pointerId))return;if(moved<7&&e.type==='pointerup'){const i=pick(e.clientX,e.clientY);audio();later=0;stop();if(i>=0){want.yaw=want.pit=0;want.zoom=1;ring1(i);btn()}else{focus=-1;want.yaw=want.pit=0;want.zoom=1;tally()}}};
+const up=e=>{release();if(!pts.delete(e.pointerId))return;if(moved<7&&e.type==='pointerup'){const i=pick(e.clientX,e.clientY);audio();later=0;stop();if(i>=0){want.yaw=want.pit=0;want.zoom=1;ring1(i);btn()}else{focus=-1;want.yaw=want.pit=0;want.zoom=1;tally();if(e.pointerType!=='mouse')chime(e.clientX,e.clientY)}}};
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('d').open){stop();focus=-1;tally()}});
 addEventListener('resize',size);
@@ -543,6 +557,7 @@ later=3.2;cam.d=overview()*1.5;
 let last=0,slow=0,fr=0;
 function loop(now){requestAnimationFrame(loop);if(self.hold)return;const ms=Math.min(100,now-(last||now));last=now;const dt=Math.min(ms/1000,.05);
  if(later>0&&!scn&&(later-=dt)<=0)play();
+ if(held&&now-held.t>300){held.t=now;chime(held.x,held.y,.28)}
  stirTo*=Math.exp(-dt*4);stir+=(stirTo-stir)*.3;frame(dt);draw(dt||.001);
  {slow+=ms;if(++fr===90){const a=slow/90;fr=slow=0;if(a>30){if(dprK>.6){dprK*=.8;size()}else if(N>40000){N=N*.7|0;scn?stale=true:assign()}}}}}
 self.sorikkot={parse,step(s){for(let i=0;i<s*50;i++){frame(.02);if(i%1===0)draw(.02)}},get syl(){return syl},audio,sound,get ac(){return [ac,mas]},play,setText,ring1,set low(n){N=n;assign()}};
