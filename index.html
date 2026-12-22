@@ -81,7 +81,8 @@
     <h2>함께 풀어 볼 일이 있다면 메일을 보내 주세요.</h2>
     <div class="contact-row">
       <a class="mail" id="mail"></a>
-      <button class="button light" type="button" id="copy">주소 복사</button>
+      <button class="button light" type="button" id="open-write">연락하기</button>
+      <button class="button" type="button" id="copy">주소 복사</button>
       <span id="copy-status" role="status"></span>
     </div>
     <div class="footer-bottom">
@@ -111,6 +112,23 @@
     </div>
     <h2 id="detail-title" tabindex="-1" autofocus></h2>
     <div id="detail-body"></div>
+  </dialog>
+
+  <dialog id="write" aria-labelledby="write-title">
+    <div class="dialog-head">
+      <h2 id="write-title">연락하기</h2>
+      <button class="close" type="button" data-close aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6.5 6.5 11 11M17.5 6.5l-11 11"/></svg></button>
+    </div>
+    <form id="write-form">
+      <label for="write-email">답장받을 이메일</label>
+      <input id="write-email" name="email" type="email" autocomplete="email" maxlength="200" required placeholder="name@example.com">
+      <label for="write-message">내용</label>
+      <textarea id="write-message" name="message" rows="7" maxlength="5000" required></textarea>
+      <input class="trap" name="_honey" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <p class="write-note">적은 이메일과 내용은 답장하는 데만 쓰며, 해외 메일 전달 서비스 FormSubmit을 거쳐 전달됩니다.</p>
+      <button class="button light" type="submit" id="write-send">보내기</button>
+    </form>
+    <p id="write-status" role="status"></p>
   </dialog>
 
   <dialog id="why" aria-labelledby="why-title">

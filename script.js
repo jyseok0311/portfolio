@@ -177,6 +177,42 @@
       $("copy-status").textContent = "복사하지 못했습니다. 주소를 직접 선택해 복사하세요.";
     }
   };
+  // 연락하기: 정적 페이지라 메일 전달은 FormSubmit이 맡는다. 처음 한 번은 받는 사람이 확인 메일을 눌러야 켜진다.
+  const form = $("write-form"), status = $("write-status");
+  $("open-write").onclick = () => {
+    if (form.hidden) { form.reset(); form.hidden = false; }
+    status.replaceChildren();
+    $("write").showModal();
+    $("write-email").focus();
+  };
+  form.onsubmit = async (e) => {
+    e.preventDefault();
+    const email = $("write-email").value.trim(), message = $("write-message").value.trim();
+    if (!message) { status.textContent = "내용을 적어 주세요."; $("write-message").focus(); return; }
+    $("write-send").disabled = true;
+    $("write-send").textContent = "보내는 중";
+    status.replaceChildren();
+    try {
+      const res = await fetch(`https://formsubmit.co/ajax/${S.email}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({ email, message, _subject: "[포트폴리오] 새 연락이 왔습니다", _template: "box", _honey: form.elements._honey.value }),
+        signal: AbortSignal.timeout?.(20000),
+      });
+      const answer = await res.json();
+      if (!res.ok || String(answer.success) !== "true") throw new Error(answer.message);
+      form.hidden = true;
+      status.textContent = `메일을 보냈습니다. ${email} 주소로 답장드리겠습니다.`;
+    } catch (err) {
+      console.warn("메일 전달 실패:", err.message);
+      const body = encodeURIComponent(`${message}\n\n답장받을 이메일: ${email}`);
+      status.replaceChildren("메일을 보내지 못했습니다. 적은 내용은 그대로 있으니 다시 보내거나 ",
+        el("a", { href: `mailto:${S.email}?subject=${encodeURIComponent("포트폴리오를 보고 연락드립니다")}&body=${body}`, textContent: "메일 앱으로 보내세요" }), ".");
+    }
+    $("write-send").disabled = false;
+    $("write-send").textContent = "보내기";
+  };
+
   $("copyright").textContent = `© ${new Date().getFullYear()} ${S.name}`;
   S.links.forEach((l) => $("links").append(el("a", { href: l.url, target: "_blank", rel: "noopener", textContent: l.label })));
 
