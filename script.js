@@ -169,11 +169,11 @@
 
   $("mail").href = `mailto:${S.email}`;
   $("mail").textContent = S.email;
-  // 연락하기: mail-server/api/contact.mjs가 메일을 보낸다. 거기에 키가 아직 없으면 Web3Forms로 보내고, 둘 다 없으면 방문자의 메일 앱을 연다.
+  // 연락하기: mail-server/api/contact.mjs가 메일을 보낸다. 주소를 비워 두면 방문자의 메일 앱을 연다.
   const form = $("write-form"), status = $("write-status"), send = $("write-send");
-  const sendLabel = S.mailKey ? "보내기" : "메일 앱으로 보내기";
+  const sendLabel = S.mailApi ? "보내기" : "메일 앱으로 보내기";
   send.textContent = sendLabel;
-  $("write-note").textContent = S.mailKey
+  $("write-note").textContent = S.mailApi
     ? "적은 이메일과 내용은 답장하는 데만 씁니다. 해외 메일 전달 서비스를 거쳐 전달되고, 그곳에 일정 기간 보관됩니다."
     : "누르면 쓰시는 메일 앱에 내용이 옮겨집니다. 메일 앱에서 보내기를 눌러야 전달됩니다.";
   $("open-write").onclick = () => {
@@ -188,7 +188,7 @@
     if (!message) { status.textContent = "내용을 적어 주세요."; $("write-message").focus(); return; }
     const subject = "포트폴리오를 보고 연락드립니다";
     const mailto = `mailto:${S.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(`${message}\n\n답장받을 이메일: ${email}`)}`;
-    if (!S.mailKey) {
+    if (!S.mailApi) {
       status.replaceChildren("메일 앱이 열리지 않으면 ", el("a", { href: `mailto:${S.email}`, textContent: S.email }), " 주소로 직접 보내 주세요.");
       location.href = mailto;
       return;
@@ -197,16 +197,13 @@
     send.textContent = "보내는 중";
     status.replaceChildren();
     try {
-      const post = (url, body) => fetch(url, {
+      const res = await fetch(S.mailApi, {
         method: "POST",
-        headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify({ email, message, botcheck: form.elements.botcheck.value, ...body }),
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, message, botcheck: form.elements.botcheck.value }),
         signal: AbortSignal.timeout?.(20000),
       });
-      let res = await post(S.mailApi);
-      if (res.status === 503) res = await post("https://api.web3forms.com/submit", { access_key: S.mailKey, subject, from_name: "포트폴리오 홈페이지" });
-      const answer = await res.json();
-      if (!res.ok || answer.success === false) throw new Error(answer.message || answer.error);
+      if (!res.ok) throw new Error(res.status);
       form.hidden = true;
       status.textContent = `메일을 보냈습니다. ${email} 주소로 답장드리겠습니다.`;
     } catch (err) {
