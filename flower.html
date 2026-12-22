@@ -83,6 +83,13 @@ form{width:min(520px,100%)}
 body.play header{opacity:1;pointer-events:auto}
 @media(max-width:1180px){header{left:0;right:0;bottom:84px;padding:0;justify-content:center}header nav button{height:44px}#cap{bottom:146px}}
 @media(max-width:760px){#cap{left:12px;right:12px;bottom:140px;width:auto}#dock{padding:0 12px 14px}header{bottom:80px}}
+/* 창이 좁으면 풀이가 꽃 글자 위에 겹치므로 입력창 위에 낮은 판으로 놓는다 */
+@media(min-width:761px) and (max-width:1180px){
+ #cap{left:0;right:0;width:fit-content;max-width:calc(100vw - 32px);margin:auto;bottom:136px;padding:8px 18px;border-radius:14px;background:var(--plate)}
+ #cap:not(:empty):not(:has(.bar)){display:flex;align-items:center;gap:0 26px}
+ #cap h2{margin:0;font-size:34px}#cap h2.s{font-size:17px}
+ #cap div{border:0;padding:4px 0;font-size:14px}
+}
 </style>
 <canvas id="gl" aria-label="입력한 한글이 입자로 모여 꽃으로 피어나는 3D 화면"></canvas>
 <header>
