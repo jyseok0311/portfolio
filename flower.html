@@ -529,7 +529,13 @@ $('t').addEventListener('input',()=>{later=0;setText($('t').value)});
 $('f').addEventListener('submit',e=>{e.preventDefault();later=0;audio();if(playing){stop();focus=-1;tally()}else{if(mobile)$('t').blur();play()}});
 $('form').onclick=()=>{const on=syl.some(s=>s.to);later=0;stop();focus=-1;syl.forEach(s=>s.to=on?0:1);tally();btn()};
 $('mat').onclick=()=>{paperTo=paperTo?0:1;document.documentElement.classList.toggle('paper',!!paperTo);$('mat').textContent=paperTo?'밤에':'한지에';capS?caption(capS):tally()};
-$('why').onclick=()=>$('d').showModal();$('dx').onclick=()=>$('d').close();$('d').onclick=e=>{if(e.target===$('d'))$('d').close()};
+$('why').onclick=()=>{
+ if(parent===self)return $('d').showModal();
+ // 홈페이지 안에서는 제목과 메뉴 아래에 깔리지 않게 바깥 페이지가 창을 띄운다
+ const c=$('d').cloneNode(true);c.querySelector('#dx').remove();const h=c.querySelector('#dh');h.remove();
+ c.querySelectorAll('[id]').forEach(n=>n.removeAttribute('id'));
+ tell({type:'why',title:h.textContent,html:c.innerHTML});
+};$('dx').onclick=()=>$('d').close();$('d').onclick=e=>{if(e.target===$('d'))$('d').close()};
 function toRay(cx,cy){const m=mat(),x=(cx/innerWidth*2-1-offX)*innerWidth/innerHeight/F,y=((1-cy/innerHeight*2)-offs-par)/F,v=[x,y,-1],l=Math.hypot(...v),w=[0,1,2].map(i=>(m[0][i]*v[0]+m[1][i]*v[1]+m[2][i]*v[2])/l),o=[cam.x,cam.y,cam.z].map((c,i)=>c+m[2][i]*cam.d);return [o,w]}
 function pick(cx,cy){const [o,d]=toRay(cx,cy);let b=-1,bd=.6;syl.forEach((s,i)=>{const p=[slotU[i*4]-o[0],slotU[i*4+1]-o[1],slotU[i*4+2]-o[2]],t=p[0]*d[0]+p[1]*d[1]+p[2]*d[2],r=Math.hypot(p[0]-d[0]*t,p[1]-d[1]*t,p[2]-d[2]*t);if(r<bd){bd=r;b=i}});return b}
 const pts=new Map();let moved=0,pin=0,stirTo=0;

@@ -96,7 +96,7 @@
   <dialog id="search" aria-label="검색">
     <div class="dialog-head">
       <label for="search-input">프로젝트와 연구 검색</label>
-      <button type="button" data-close>닫기</button>
+      <button class="close" type="button" data-close aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6.5 6.5 11 11M17.5 6.5l-11 11"/></svg></button>
     </div>
     <input id="search-input" type="search" autocomplete="off" placeholder="예: 챗봇">
     <ul id="search-results" class="search-results"></ul>
@@ -106,10 +106,18 @@
   <dialog id="detail" aria-labelledby="detail-title">
     <div class="dialog-head">
       <span id="detail-meta"></span>
-      <button type="button" data-close>닫기</button>
+      <button class="close" type="button" data-close aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6.5 6.5 11 11M17.5 6.5l-11 11"/></svg></button>
     </div>
     <h2 id="detail-title"></h2>
     <div id="detail-body"></div>
+  </dialog>
+
+  <dialog id="why" aria-labelledby="why-title">
+    <div class="dialog-head">
+      <h2 id="why-title"></h2>
+      <button class="close" type="button" data-close aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6.5 6.5 11 11M17.5 6.5l-11 11"/></svg></button>
+    </div>
+    <div id="why-body"></div>
   </dialog>
 
   <script src="content.js"></script>

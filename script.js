@@ -260,6 +260,16 @@
   };
   $("search-input").oninput = runSearch;
 
+  // 소리꽃의 "원리" 창은 제목과 메뉴에 가리지 않게 이 페이지에서 띄운다.
+  addEventListener("message", (e) => {
+    if (e.source !== $("stage").contentWindow || e.data?.type !== "why") return;
+    closeAll();
+    $("why-title").textContent = e.data.title;
+    $("why-body").innerHTML = e.data.html;
+    $("why").showModal();
+    $("why").scrollTop = 0;
+  });
+
   document.querySelectorAll("dialog").forEach((d) => {
     d.querySelector("[data-close]").onclick = () => d.close();
     d.addEventListener("click", (e) => {
