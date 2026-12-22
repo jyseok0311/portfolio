@@ -198,7 +198,7 @@ dialog::backdrop { background: #1a0f21b3; }
 .close:hover { background: #fff; color: var(--ink); }
 .close svg { display: block; width: 20px; margin: auto; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
 #why { width: min(760px, calc(100vw - 32px)); }
-dialog h2 { outline: 0; }
+dialog h2:focus-visible { outline: 0; }
 #why h2 { color: #fff; font-size: 28px; line-height: 1.25; }
 #why h3 { margin: 28px 0 6px; font-size: 19px; color: var(--peach); }
 #why p { margin: 0 0 10px; font-size: 16px; }
