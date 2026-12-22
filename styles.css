@@ -141,7 +141,7 @@ dialog::backdrop { background: #1a0f21b3; }
 #detail .picture { margin: 18px 0; }
 #detail .lead { margin-top: 10px; font-size: 20px; }
 #detail h3 { margin: 28px 0 4px; font-size: 20px; color: var(--peach); }
-#detail .button { margin-top: 28px; }
+.detail-links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
 #search-input { width: 100%; min-height: 58px; padding: 10px 18px; border: 1px solid var(--soft); border-radius: 8px; background: #1f1228; font-size: 20px; }
 .search-results { margin-top: 14px; }
 .search-results button { display: block; width: 100%; padding: 12px 18px; border: 0; border-radius: 8px; background: none; text-align: left; }

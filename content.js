@@ -23,6 +23,7 @@ window.SITE = {
   // cover: 프로젝트를 지날 때 입자가 모이는 모양.
   //   lines(정돈되는 줄), ripple(물결), bloom(겹친 고리), dots(점 격자), helix(나선) 중 하나
   // image: 직접 찍은 사진이나 화면을 쓰려면 파일 이름을 적습니다. 예: "images/project1.jpg"
+  // link: 결과물 주소 하나. 여러 개면 link 대신 links에 이름과 주소를 적습니다.
   projects: [
     {
       title: "AI 마에스트로",
@@ -34,7 +35,11 @@ window.SITE = {
       problem: "AI 활용이 개인 수준에 머물렀고, 기존 교육은 실제 업무와 잘 이어지지 않았습니다.",
       work: "AX·정보화혁신본부 사업으로 20개 부서 실무자와 8주 교육, 8주 자율 스터디, 성과공유회를 진행했습니다. 이 사업의 운영 계획과 진행, 결과 정리에 참여했습니다.",
       result: "AI 활용 역량 자가진단이 5점 만점에 2.85점에서 3.94점으로 올랐고, 교육 만족도는 4.71점이었습니다. 자율 스터디에서는 결과물 100건이 나왔고 부서 동료 69명이 함께했습니다.",
-      link: "https://ai-maestro-showcase.vercel.app"
+      links: [
+        { label: "성과공유회 보기", url: "https://ai-maestro-showcase.vercel.app/concert/" },
+        { label: "교육 성과 보기", url: "https://ai-maestro-showcase.vercel.app/" },
+        { label: "신청접수 페이지 보기", url: "https://ai-maestro-showcase.vercel.app/apply/" }
+      ]
     },
     {
       title: "온라인 부산대",

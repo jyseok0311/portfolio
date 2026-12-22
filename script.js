@@ -23,7 +23,9 @@
     [["풀려던 문제", p.problem], ["한 일", p.work], ["달라진 점", p.result]].forEach(([h, text]) => {
       if (text) body.append(el("h3", { textContent: h }), el("p", { textContent: text }));
     });
-    if (p.link) body.append(el("a", { className: "button", href: p.link, target: "_blank", rel: "noopener", textContent: "결과물 열기" }));
+    const links = p.links || (p.link ? [{ label: "결과물 열기", url: p.link }] : []);
+    if (links.length) body.append(el("div", { className: "detail-links" }, ...links.map((l) =>
+      el("a", { className: "button", href: l.url, target: "_blank", rel: "noopener", textContent: l.label }))));
     $("detail").showModal();
   };
 
