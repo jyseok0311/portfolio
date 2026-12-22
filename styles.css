@@ -117,10 +117,10 @@ h1 { font-size: clamp(38px, 5vw, 78px); line-height: 1.22; letter-spacing: -0.04
 /* 프로젝트 */
 .section { padding: clamp(80px, 9vw, 144px) var(--edge); }
 #projects { padding-bottom: 0; }
-/* 분야 메뉴는 프로젝트를 보는 동안 화면 아래에 떠 있고, 구역이 끝나면 함께 올라간다 */
+/* 분야 메뉴는 첫 화면을 지나면 페이지 끝까지 화면 아래에 고정된다 */
 .filter-bar {
-  position: sticky; bottom: 18px; z-index: 4; width: fit-content; max-width: 100%;
-  margin: -70px auto 18px; padding: 4px; border-radius: 26px; transition: opacity .3s, visibility .3s;
+  position: fixed; left: 0; right: 0; bottom: 18px; z-index: 4; width: fit-content; max-width: calc(100% - 24px);
+  margin: 0 auto; padding: 4px; border-radius: 26px; transition: opacity .3s, visibility .3s;
 }
 .at-hero .filter-bar { opacity: 0; visibility: hidden; }
 .filters { position: relative; display: flex; gap: 2px; overflow-x: auto; border-radius: 22px; scrollbar-width: none; }
@@ -171,7 +171,7 @@ a.post-title:hover { text-decoration: underline; text-decoration-thickness: 1px;
 .post-meta { display: flex; justify-content: space-between; gap: 12px; font-size: 15px; color: var(--soft); }
 
 /* 연락 */
-.footer { display: flex; flex-direction: column; justify-content: flex-end; min-height: 100vh; min-height: 100svh; padding: 52vh var(--edge) 30px; }
+.footer { display: flex; flex-direction: column; justify-content: flex-end; min-height: 100vh; min-height: 100svh; padding: 52vh var(--edge) 96px; }
 .footer h2 { max-width: 15em; font-size: clamp(28px, 3.2vw, 48px); }
 .contact-row { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 28px; margin: 24px 0 48px; }
 .mail { font-size: clamp(20px, 2vw, 28px); text-underline-offset: 8px; text-decoration-thickness: 1px; overflow-wrap: anywhere; }
@@ -271,7 +271,7 @@ dialog h2:focus-visible { outline: 0; }
   .at-hero .motion { display: block; bottom: 80px; }
 
   .section { padding-top: 40px; padding-bottom: 72px; }
-  .filter-bar { bottom: 14px; max-width: calc(100% + 2 * var(--edge) - 24px); margin: -66px 0 14px 50%; transform: translateX(-50%); width: max-content; }
+  .filter-bar { bottom: 14px; }
   .filters button { padding: 6px 12px; font-size: 15px; letter-spacing: -0.02em; }
   .project-list li { grid-template-columns: minmax(0, 1fr); align-content: end; min-height: 88vh; min-height: 88svh; padding-bottom: 92px; }
   .project-list li:first-child { min-height: 76vh; min-height: 76svh; }

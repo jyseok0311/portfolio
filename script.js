@@ -180,7 +180,7 @@
     menuButton.setAttribute("aria-label", open ? "메뉴 닫기" : "메뉴 열기");
     // 메뉴가 화면을 덮는 동안 뒤쪽은 움직이거나 선택되지 않게 한다.
     document.documentElement.classList.toggle("menu-open", open);
-    [$("main"), $("contact"), $("motion"), stage].forEach((n) => { n.inert = open; });
+    [$("main"), $("contact"), $("motion"), $("filter-bar"), stage].forEach((n) => { n.inert = open; });
   };
   const closeAll = () => { drops.forEach((d) => setDrop(d, false)); setMenu(false); };
 
