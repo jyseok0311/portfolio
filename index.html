@@ -10,6 +10,7 @@
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zhi+Mang+Xing&amp;display=block&amp;text=%E7%9F%B3%E8%B4%A2%E7%81%AB%E8%8B%B1">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body class="on-hero at-hero">
@@ -17,7 +18,13 @@
 
   <header class="header">
     <a class="brand" href="#top">
-      <span class="motto" id="motto" lang="zh-Hant" aria-hidden="true"></span>
+      <!-- 石財煐 서명. 흘림체 글꼴에 煐이 없어 火와 英을 붙여 쓰고, 財의 貝는 흘림꼴로 쓴다 -->
+      <svg class="sign" viewBox="15 4 210 88" aria-hidden="true">
+        <text transform="translate(0 84) rotate(-3)">石</text>
+        <text transform="translate(66 82) scale(1.02)">财</text>
+        <text class="thin" transform="translate(147 81) scale(.5 .96)">火</text>
+        <text class="thin" transform="translate(171 82) scale(.68 .96)">英</text>
+      </svg>
       <span class="who"><strong data-text="name"></strong><span data-text="tagline"></span></span>
     </a>
     <nav class="nav glass" id="nav" aria-label="주 메뉴">

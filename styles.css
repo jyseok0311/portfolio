@@ -75,12 +75,13 @@ main > section:not(.hero) { pointer-events: auto; }
 /* 이름이 지나가는 글과 섞이지 않도록 위쪽만 옅게 어둡힌다 */
 .header::before {
   content: ""; position: absolute; inset: 0 0 -36px; z-index: -1; pointer-events: none;
-  background: linear-gradient(#3a2147f2, #3a2147b3 50%, #3a214700);
+  background: linear-gradient(#3a2147fa 45%, #3a2147b3 68%, #3a214700);
 }
 .header::before { transition: opacity .2s; }
 .on-hero .header::before { opacity: 0; }
 .brand { display: flex; align-items: center; justify-self: start; gap: 16px; white-space: nowrap; text-decoration: none; }
-.motto { font: 46px/1 "Liu Jian Mao Cao", "Batang", serif; letter-spacing: -0.2em; padding-right: .2em; }
+.sign { height: 54px; overflow: visible; fill: currentColor; font: 100px "Zhi Mang Xing", "Batang", serif; }
+.sign .thin { stroke: currentColor; stroke-width: 1.6; }
 .who { display: grid; gap: 1px; line-height: 1.35; }
 .who strong { font-size: 16px; font-weight: 650; letter-spacing: -0.01em; }
 .who span { color: var(--soft); font-size: 13px; }
@@ -293,7 +294,7 @@ dialog h2:focus-visible { outline: 0; }
   /* 검색과 메뉴는 한 묶음이고, 메뉴를 열면 상단과 이어진 한 화면이 된다 */
   .header { display: flex; gap: 0; min-height: 60px; }
   .brand { gap: 10px; margin-right: auto; }
-  .motto { font-size: 38px; }
+  .sign { height: 44px; }
   .tools { padding: 2px; }
   .search-button, .menu-button { justify-content: center; width: 48px; padding: 0; }
   .search-button { gap: 0; font-size: 0; }
