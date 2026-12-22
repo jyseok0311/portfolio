@@ -197,7 +197,7 @@
         method: "POST",
         headers: { "Content-Type": "application/json", Accept: "application/json" },
         body: JSON.stringify({ email, message, _subject: "[포트폴리오] 새 연락이 왔습니다", _template: "box", _honey: form.elements._honey.value }),
-        signal: AbortSignal.timeout?.(20000),
+        signal: AbortSignal.timeout?.(40000),
       });
       const answer = await res.json();
       if (!res.ok || String(answer.success) !== "true") throw new Error(answer.message);
