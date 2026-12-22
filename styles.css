@@ -41,23 +41,31 @@ main > section:not(.hero) { pointer-events: auto; }
 .motion:hover { border-color: #fff; }
 .motion svg { width: 22px; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linejoin: round; vertical-align: middle; }
 
-/* 상단 메뉴 */
+/* 상단 메뉴: 이름과 소속, 가운데 메뉴 묶음, 검색 */
 .header {
   position: sticky; top: 0; z-index: 20;
-  display: flex; align-items: center; justify-content: space-between;
+  display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 24px;
   min-height: 72px; padding: 0 var(--edge); background: #2f1b3be6;
 }
 .on-hero .header { background: none; }
-.brand { font-size: 20px; font-weight: 650; letter-spacing: -0.02em; text-decoration: none; }
-.nav { display: flex; align-items: center; gap: 2px; margin-right: -14px; }
-.nav > a, .nav button, .menu-button {
-  display: inline-flex; align-items: center; min-height: 44px; padding: 8px 14px;
-  border: 0; border-radius: 22px; background: none; text-decoration: none; font-size: 16px;
+.brand { display: flex; align-items: baseline; gap: 14px; white-space: nowrap; }
+.brand a { font-size: 21px; font-weight: 650; letter-spacing: -0.02em; text-decoration: none; }
+.brand span { color: var(--soft); font-size: 14px; }
+.nav { display: flex; align-items: center; gap: 2px; padding: 4px; border-radius: 26px; background: #ffffff14; }
+.nav > a, .nav button, .menu-button, .search-button {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 8px 20px;
+  border: 0; border-radius: 22px; background: none; text-decoration: none; font-size: 16px; white-space: nowrap;
 }
-.nav > a:hover, .nav button:hover, .nav button[aria-expanded="true"] { background: var(--veil); }
+.nav button { gap: 7px; padding-right: 15px; }
+.nav > a:hover, .nav button:hover, .nav button[aria-expanded="true"], .search-button:hover { background: var(--veil); }
+.nav .here, .nav .here:hover { background: #fff; color: var(--ink); }
+.chev { width: 12px; fill: none; stroke: currentColor; stroke-width: 1.6; }
+[aria-expanded="true"] > .chev { transform: rotate(180deg); }
+.search-button { justify-self: end; gap: 8px; margin-right: -14px; padding: 8px 14px; }
+.search-button svg { width: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
 .menu-button { display: none; }
 .drop { position: relative; }
-.drop-panel { display: none; position: absolute; top: calc(100% + 6px); left: 0; min-width: 220px; padding: 10px; background: var(--ink); border-radius: 14px; }
+.drop-panel { display: none; position: absolute; top: calc(100% + 10px); left: 0; min-width: 220px; padding: 10px; background: var(--ink); border-radius: 14px; }
 .drop-panel.open { display: block; }
 .drop-panel a { display: block; padding: 9px 12px; border-radius: 8px; text-decoration: none; }
 .drop-panel a:hover { background: var(--veil); }
@@ -73,12 +81,12 @@ main > section:not(.hero) { pointer-events: auto; }
 /* 첫 화면 */
 .hero { height: 100vh; height: 100svh; min-height: 660px; margin-top: -72px; }
 .hero-text {
-  display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); gap: 20px clamp(32px, 6vw, 104px);
-  align-items: start; padding: clamp(100px, 13vh, 132px) var(--edge) 0;
+  padding: clamp(100px, 13vh, 132px) var(--edge) 0;
 }
 .hero-text a { pointer-events: auto; }
 h1 { font-size: clamp(38px, 5vw, 78px); line-height: 1.22; letter-spacing: -0.045em; }
-.hero-side p { margin: 10px 0 20px; color: var(--soft); }
+.hero-side { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 40px; margin-top: 14px; }
+.hero-side p { margin: 0; color: var(--soft); white-space: pre-line; }
 
 /* 프로젝트 */
 .section { padding: clamp(80px, 9vw, 144px) var(--edge); }
@@ -149,20 +157,26 @@ dialog::backdrop { background: #1a0f21b3; }
 .search-results small { display: block; font-size: 15px; color: var(--soft); }
 #search-status { margin-top: 12px; color: var(--soft); }
 
+@media (max-width: 1180px) { .brand span { display: none; } }
+
 @media (max-width: 860px) {
-  .menu-button { display: inline-flex; background: var(--veil); }
+  .header { display: flex; gap: 6px; }
+  .brand { margin-right: auto; }
+  .search-button { order: 1; margin: 0; }
+  .menu-button { display: inline-flex; order: 2; background: var(--veil); }
   .nav {
     display: none; position: absolute; top: 100%; left: 0; right: 0; margin: 0;
     flex-direction: column; align-items: stretch; max-height: calc(100vh - 72px); overflow-y: auto;
-    padding: 8px var(--edge) 28px; background: var(--ink);
+    padding: 8px var(--edge) 28px; border-radius: 0; background: var(--ink);
   }
   .nav.open { display: flex; }
   .on-hero .header:has(.nav.open) { background: var(--ink); }
   .nav > a, .nav button { width: 100%; padding: 12px 0; font-size: 20px; }
+  .nav .here, .nav .here:hover { background: none; color: var(--peach); }
   .nav > a:hover, .nav button:hover, .nav button[aria-expanded="true"] { background: none; }
   .drop-panel { position: static; padding-top: 0; }
   .hero { min-height: 640px; }
-  .hero-text { grid-template-columns: minmax(0, 1fr); padding-top: 92px; gap: 0; }
+  .hero-text { padding-top: 92px; }
   .hero-side .button { display: none; }
   .motion { width: 44px; height: 44px; right: 12px; bottom: 14px; }
   .on-hero .motion { bottom: 80px; }

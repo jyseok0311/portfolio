@@ -355,11 +355,11 @@ function setText(t){
 }
 
 /* ───────── 6. 소리 ───────── */
-let ac,mas,rev,drone;const ks={};
+let ac,mas,out,end,rev,drone;const ks={};
 function audio(){
  if(ac){ac.resume().catch(()=>{});return}
  try{ac=new (window.AudioContext||webkitAudioContext)()}catch(e){return}
- mas=ac.createDynamicsCompressor();mas.threshold.value=-16;mas.connect(ac.destination);
+ mas=ac.createDynamicsCompressor();mas.threshold.value=-16;out=ac.createGain();out.gain.value=2.2;const lim=ac.createDynamicsCompressor();lim.threshold.value=-6;lim.knee.value=0;lim.ratio.value=20;lim.attack.value=.002;lim.release.value=.12;end=ac.createGain();end.gain.value=.9;mas.connect(out).connect(lim).connect(end).connect(ac.destination);
  rev=ac.createConvolver();const L=ac.sampleRate*3.6|0,ir=ac.createBuffer(2,L,ac.sampleRate);for(let c=0;c<2;c++){const d=ir.getChannelData(c);let y=0;for(let i=0;i<L;i++){const t=i/L,k=.55-.45*t;y+=k*((Math.random()*2-1)-y);d[i]=y*Math.pow(1-t,3.2)}}rev.buffer=ir;const g=ac.createGain();g.gain.value=.5;rev.connect(g).connect(mas);
  drone=ac.createGain();drone.gain.value=0;for(const [f,v] of [[77.78,.5],[116.67,.22],[155.56,.16]]){const o=ac.createOscillator(),h=ac.createGain();o.frequency.value=f;h.gain.value=v;o.connect(h).connect(drone);o.start()}drone.connect(mas);drone.connect(rev);
  ac.resume().catch(()=>{});
@@ -385,7 +385,7 @@ function sound(s){
 /* ───────── 홈페이지: 누르면 울리는 화면 ───────── */
 // 가로는 음높이(오음 두 옥타브), 세로는 오행의 다섯 음색. 누르고 있으면 이어서 울린다.
 const SCALE=EL.map(e=>e.d).sort((a,b)=>a-b);let held=null;
-function chime(x,y,v=.42){
+function chime(x,y,v=.75){
  if(paused)return;audio();if(!ac)return;later=0;
  ray=toRay(x,y);stirTo=stir=1;
  const k=clamp(x/innerWidth*10|0,0,9),e=clamp(y/innerHeight*5|0,0,4);
@@ -557,10 +557,10 @@ later=3.2;cam.d=overview()*1.5;
 let last=0,slow=0,fr=0;
 function loop(now){requestAnimationFrame(loop);if(self.hold)return;const ms=Math.min(100,now-(last||now));last=now;const dt=Math.min(ms/1000,.05);
  if(later>0&&!scn&&(later-=dt)<=0)play();
- if(held&&now-held.t>300){held.t=now;chime(held.x,held.y,.28)}
+ if(held&&now-held.t>300){held.t=now;chime(held.x,held.y,.55)}
  stirTo*=Math.exp(-dt*4);stir+=(stirTo-stir)*.3;frame(dt);draw(dt||.001);
  {slow+=ms;if(++fr===90){const a=slow/90;fr=slow=0;if(a>30){if(dprK>.6){dprK*=.8;size()}else if(N>40000){N=N*.7|0;scn?stale=true:assign()}}}}}
-self.sorikkot={parse,step(s){for(let i=0;i<s*50;i++){frame(.02);if(i%1===0)draw(.02)}},get syl(){return syl},audio,sound,get ac(){return [ac,mas]},play,setText,ring1,set low(n){N=n;assign()}};
+self.sorikkot={parse,step(s){for(let i=0;i<s*50;i++){frame(.02);if(i%1===0)draw(.02)}},get syl(){return syl},audio,sound,get ac(){return [ac,mas,end]},play,setText,ring1,set low(n){N=n;assign()}};
 if(calm){later=0;self.sorikkot.step(4);paused=true;rest()}
 tell({ready:true});
 // 스크롤 중에 끊기지 않도록 모양을 한가할 때 미리 만들어 둔다.

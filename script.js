@@ -164,6 +164,14 @@
     a.onclick = () => openProject(p);
     $("drop-projects").append(a);
   });
+  // 지금 화면 가운데에 있는 구역을 메뉴에 표시한다.
+  const marks = [...nav.querySelectorAll("[data-for]")];
+  const watch = new IntersectionObserver((list) => list.forEach((i) => {
+    const m = marks.find((n) => n.dataset.for === i.target.id);
+    m.classList.toggle("here", i.isIntersecting);
+    if (i.isIntersecting) m.setAttribute("aria-current", "true"); else m.removeAttribute("aria-current");
+  }), { rootMargin: "-50% 0px -50% 0px" });
+  marks.forEach((m) => watch.observe($(m.dataset.for)));
   drops.forEach((d) => {
     const b = d.querySelector("button");
     b.onclick = () => {
