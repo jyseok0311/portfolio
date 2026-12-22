@@ -11,6 +11,10 @@
   };
   document.title = `${S.name} 포트폴리오`;
   document.querySelectorAll("[data-text]").forEach((n) => { n.textContent = S[n.dataset.text]; });
+  // 흘림체 한자: 쓰는 글자만 글꼴에서 받아 온다
+  $("motto").textContent = S.motto;
+  $("motto").title = S.mottoMeaning;
+  document.head.append(el("link", { rel: "stylesheet", href: `https://fonts.googleapis.com/css2?family=Liu+Jian+Mao+Cao&display=block&text=${encodeURIComponent(S.motto)}` }));
 
   const picture = (p) => el("img", { className: "picture", src: p.image, alt: `${p.title} 화면`, loading: "lazy" });
 
