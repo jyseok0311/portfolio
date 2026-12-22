@@ -148,6 +148,8 @@ h1 { font-size: clamp(38px, 5vw, 78px); line-height: 1.22; letter-spacing: -0.04
   position: fixed; left: 0; right: 0; bottom: 18px; z-index: 4; width: fit-content; max-width: calc(100% - 24px);
   margin: 0 auto; padding: 4px; border-radius: 26px; transition: opacity .3s, visibility .3s;
 }
+/* 휴대폰 키보드가 올라와 있는 동안에는 쓰는 글자만 보인다 */
+.typing .header, .typing .motion, .typing main, .typing main *, .typing .footer, .typing .footer * { visibility: hidden !important; }
 .at-hero .filter-bar { opacity: 0; visibility: hidden; }
 .filters { position: relative; display: flex; gap: 2px; overflow-x: auto; border-radius: 22px; scrollbar-width: none; }
 .filters::-webkit-scrollbar { display: none; }

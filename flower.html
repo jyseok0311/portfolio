@@ -70,6 +70,7 @@ th{color:var(--dim);font-weight:400}
 #gl{touch-action:pan-y}
 header{top:auto;left:auto;right:84px;bottom:18px;padding:0}
 header,#dock,#cap{transition:opacity .4s,visibility .4s}
+body.compose header{visibility:hidden;opacity:0}
 body.away header,body.away #dock,body.away #cap{display:none}
 header nav button{height:54px}
 #eg{display:none}
@@ -454,6 +455,7 @@ function still(changed){
 const tell=m=>{if(parent!==self)parent.postMessage(m,'*')};
 addEventListener('message',e=>{
  if(parent===self||e.source!==parent)return;const d=e.data||{};
+ if('compose' in d){compose=d.compose;document.body.classList.toggle('compose',compose)}
  if(d.toggle){paused=!paused;rest()}
  if(d.down)press(...d.down);if(d.up)release();if(d.tap)chime(...d.tap);
  if(d.move&&held){held.x=d.move[0];held.y=d.move[1]}
@@ -467,8 +469,9 @@ const btn=()=>{$('go').textContent=playing?'멈추기':'울리기';document.body
 function play(){stop();want.yaw=want.pit=0;want.zoom=1;syl.forEach(s=>s.to=0);ev=[];let t=.7;raw.forEach(c=>{if(c===null)t+=.4;else{ev.push([t,c]);t+=syl[c].fin.length?1.25:1.0}});ev.push([t+.7,-1]);ei=0;p0=T;playing=true;if(ac&&drone)drone.gain.setTargetAtTime(.13,ac.currentTime,1);btn()}
 function stop(){if(playing&&ac&&drone)drone.gain.setTargetAtTime(0,ac.currentTime,.8);playing=false;btn()}
 function ring1(i,snd=true){const s=syl[i];s.to=1;s.e=1;focus=i;caption(s);if(snd)sound(s)}
+let compose=false; // 휴대폰 키보드가 올라와 화면이 낮아진 상태
 const F=1/Math.tan(17*Math.PI/180);
-function overview(){const asp=innerWidth/innerHeight,sp=1+.16*mean();return Math.max(view.h*sp*F/2/(mobile?.36:.46),view.w*sp*F/2/asp/.93,3.3)+.3}
+function overview(){const asp=innerWidth/innerHeight,sp=1+.16*mean();return Math.max(view.h*sp*F/2/(compose?.38:mobile?.36:.46),view.w*sp*F/2/asp/.93,3.3)+.3}
 const mean=()=>syl.reduce((a,s)=>a+s.b,0)/syl.length;
 function frame(dt){
  T+=dt;
@@ -492,7 +495,7 @@ function frame(dt){
  const yw=want.yaw+drift*(playing&&near?(focus%2?.26:-.26):.12*Math.sin(T*.23)),pt=want.pit+drift*.05*Math.sin(T*.31);
  if(focus>=0)lastF=focus;dim+=((near?(wide?.45:.1):1)-dim)*ez(4);
  cam.yaw+=(yw-cam.yaw)*ez(3);cam.pit+=(pt-cam.pit)*ez(3);
- offs+=((wide?(near?0:-.06):near?-.1:-.2)-offs)*ez(2);
+ offs+=((compose?82/innerHeight:wide?(near?0:-.06):near?-.1:-.2)-offs)*ez(compose?5:2);
 }
 function mat(){const a=cam.yaw,b=cam.pit,c=Math.cos(a),s=Math.sin(a),C=Math.cos(b),S=Math.sin(b);return [[c,0,-s],[s*S,C,c*S],[s*C,-S,c*C]]} // 행
 const PAL=new Float32Array([.22,.78,.56, 1,.34,.24, 1,.6,.3, .82,.78,1, .44,.34,1, 1,.9,.82,  .0,.42,.33, .8,.09,.06, .84,.52,.02, .42,.43,.47, .07,.14,.56, .1,.09,.08]);
@@ -531,6 +534,13 @@ $('eg').innerHTML=EG.map(x=>`<button type="button">${x}</button>`).join('');
 $('eg').onclick=e=>{const b=e.target.closest('button');if(b){audio();$('t').value=b.textContent;setText(b.textContent);later=0;play()}};
 let later=0;
 $('t').addEventListener('input',()=>{later=0;setText($('t').value)});
+// 조합이 끝난 뒤에야 값이 바뀌는 휴대폰 자판도 놓치지 않는다.
+for(const n of ['compositionend','keyup'])$('t').addEventListener(n,()=>{if($('t').value!==text){later=0;setText($('t').value)}});
+if(mobile){
+ $('t').addEventListener('focus',()=>{later=0;tell({typing:true})});$('t').addEventListener('blur',()=>tell({typing:false}));
+ $('go').addEventListener('mousedown',e=>e.preventDefault()); // 누르는 순간 키보드가 닫혀 버튼이 밀리지 않게 한다
+ cv.addEventListener('pointerdown',()=>$('t').blur());
+}
 $('f').addEventListener('submit',e=>{e.preventDefault();later=0;audio();if(playing){stop();focus=-1;tally()}else{if(mobile)$('t').blur();play()}});
 $('form').onclick=()=>{const on=syl.some(s=>s.to);later=0;stop();focus=-1;syl.forEach(s=>s.to=on?0:1);tally();btn()};
 $('mat').onclick=()=>{paperTo=paperTo?0:1;document.documentElement.classList.toggle('paper',!!paperTo);$('mat').textContent=paperTo?'밤에':'한지에';capS?caption(capS):tally()};

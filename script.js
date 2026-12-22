@@ -40,12 +40,42 @@
   // 입자 무대: 화면 가운데에 가장 가까운 구역을 알려 주면 입자가 그 모양으로 모인다.
   const stage = $("stage");
   const post = (m) => stage.contentWindow?.postMessage(m, "*");
+  // 휴대폰에서 글자를 쓰는 동안: 키보드에 밀려 화면이 움직여도 첫 화면을 지키고, 무대를 키보드 위 보이는 곳에 맞춘다.
+  const view = window.visualViewport;
+  const viewHeight = () => (view ? view.height : innerHeight);
+  let typing = false, startY = 0, full = [innerWidth, viewHeight()];
+  const fitStage = () => {
+    if (!typing) full = [innerWidth, viewHeight()];
+    const open = typing && (!view || view.scale < 1.05) && (innerWidth !== full[0] || viewHeight() < full[1] - 100);
+    stage.style.top = open ? `${view ? view.offsetTop : 0}px` : "";
+    stage.style.height = open ? `${viewHeight()}px` : "";
+    if (document.body.classList.toggle("typing", open) !== fitStage.open) post({ compose: fitStage.open = open });
+  };
+  fitStage.open = false;
+  view?.addEventListener("resize", fitStage);
+  view?.addEventListener("scroll", fitStage);
+  addEventListener("resize", fitStage);
+  addEventListener("scroll", () => { if (typing) fitStage(); }, { passive: true });
+  const setTyping = (on) => {
+    if (on === typing) return;
+    if (on) startY = scrollY;
+    typing = on;
+    if (on) return fitStage();
+    // 키보드가 닫히는 중이라 full은 그대로 두고 무대만 되돌린다.
+    const keep = full;
+    fitStage();
+    full = keep;
+    if (Math.abs(scrollY - startY) > 1) scrollTo({ top: startY, behavior: "instant" });
+    syncScene();
+  };
+
   let queued = false;
   const syncScene = () => {
-    if (queued) return;
+    if (queued || typing) return;
     queued = true;
     requestAnimationFrame(() => {
       queued = false;
+      if (typing) return;
       const vh = innerHeight, mid = vh / 2;
       let best = null;
       document.querySelectorAll("[data-scene]").forEach((n) => {
@@ -86,6 +116,7 @@
   addEventListener("message", (e) => {
     if (e.source !== stage.contentWindow) return;
     if (e.data?.ready) syncScene();
+    if (typeof e.data?.typing === "boolean") setTyping(e.data.typing);
     if (typeof e.data?.paused === "boolean") {
       $("motion").setAttribute("aria-label", e.data.paused ? "움직임 켜기" : "움직임 멈추기");
       $("motion-row").textContent = e.data.paused ? "움직임과 소리 켜기" : "움직임과 소리 끄기";
