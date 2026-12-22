@@ -169,12 +169,12 @@
 
   $("mail").href = `mailto:${S.email}`;
   $("mail").textContent = S.email;
-  // 연락하기: 정적 페이지라 메일 전달은 Web3Forms가 맡는다. 키가 없으면 방문자의 메일 앱을 연다.
+  // 연락하기: api/contact.mjs가 메일을 보낸다. 거기에 키가 아직 없으면 Web3Forms로 보내고, 둘 다 없으면 방문자의 메일 앱을 연다.
   const form = $("write-form"), status = $("write-status"), send = $("write-send");
   const sendLabel = S.mailKey ? "보내기" : "메일 앱으로 보내기";
   send.textContent = sendLabel;
   $("write-note").textContent = S.mailKey
-    ? "적은 이메일과 내용은 답장하는 데만 씁니다. 해외 메일 전달 서비스 Web3Forms를 거쳐 전달되고, 그곳에 일정 기간 보관됩니다."
+    ? "적은 이메일과 내용은 답장하는 데만 씁니다. 해외 메일 전달 서비스를 거쳐 전달되고, 그곳에 일정 기간 보관됩니다."
     : "누르면 쓰시는 메일 앱에 내용이 옮겨집니다. 메일 앱에서 보내기를 눌러야 전달됩니다.";
   $("open-write").onclick = () => {
     if (form.hidden) { form.reset(); form.hidden = false; }
@@ -197,14 +197,16 @@
     send.textContent = "보내는 중";
     status.replaceChildren();
     try {
-      const res = await fetch("https://api.web3forms.com/submit", {
+      const post = (url, body) => fetch(url, {
         method: "POST",
         headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify({ access_key: S.mailKey, subject, from_name: "포트폴리오 홈페이지", email, message, botcheck: form.elements.botcheck.value }),
+        body: JSON.stringify({ email, message, botcheck: form.elements.botcheck.value, ...body }),
         signal: AbortSignal.timeout?.(20000),
       });
+      let res = await post(S.mailApi);
+      if (res.status === 503) res = await post("https://api.web3forms.com/submit", { access_key: S.mailKey, subject, from_name: "포트폴리오 홈페이지" });
       const answer = await res.json();
-      if (!res.ok || !answer.success) throw new Error(answer.message);
+      if (!res.ok || answer.success === false) throw new Error(answer.message || answer.error);
       form.hidden = true;
       status.textContent = `메일을 보냈습니다. ${email} 주소로 답장드리겠습니다.`;
     } catch (err) {
