@@ -1,5 +1,6 @@
 // 연락하기 창에서 받은 내용을 Resend로 보내는 Vercel 함수.
-// 키는 Vercel 프로젝트 설정의 환경 변수 RESEND_API_KEY에만 둔다. 이 저장소는 공개되어 있으니 여기에 적지 않는다.
+// 이 폴더는 홈페이지와 별개로 Vercel의 portfolio-mail 프로젝트에 직접 올린다(vercel.com/drop). 고치면 다시 올려야 한다.
+// 키는 그 프로젝트 설정의 환경 변수 RESEND_API_KEY에만 둔다. 이 저장소는 공개되어 있으니 여기에 적지 않는다.
 // 도메인을 인증하지 않은 Resend 계정은 가입한 주소로만 보낼 수 있으므로 TO는 Resend 가입 주소와 같아야 한다.
 const TO = "seokay85@gmail.com";
 const FROM = "포트폴리오 홈페이지 <onboarding@resend.dev>";

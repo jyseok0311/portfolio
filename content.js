@@ -12,8 +12,8 @@ window.SITE = {
   intro: "부산대학교에서 교직원의 AI 활용을 돕습니다.\n대학 정책을 연구하고, 필요한 웹 서비스는 직접 만듭니다.",
   about: "부산대학교에서 대학 정책을 연구하다가 지금은 교직원이 AI를 자기 업무에 쓰도록 돕고 있습니다. 공공정책학 박사과정에서 대학의 효율성을 연구하며, 공개 데이터로 누구나 쓸 수 있는 웹 서비스를 만듭니다.",
   email: "seokay85@gmail.com",
-  // 연락하기 창의 내용을 메일로 보내는 주소. 코드는 api/contact.mjs에 있다.
-  mailApi: "https://jyseok-portfolio.vercel.app/api/contact",
+  // 연락하기 창의 내용을 메일로 보내는 주소. 코드는 mail-server/api/contact.mjs에 있고, Vercel의 portfolio-mail 프로젝트에 따로 올라가 있다.
+  mailApi: "https://portfolio-mail-ten.vercel.app/api/contact",
   // 위 주소에 아직 키가 등록되지 않았을 때 대신 쓰는 값. web3forms.com에서 받은 Access Key. 공개되어도 되는 값이다. 비워 두면 연락하기 창이 방문자의 메일 앱을 연다.
   mailKey: "b4fb34a8-38dc-4d73-871d-c1d1045ece9f",
 

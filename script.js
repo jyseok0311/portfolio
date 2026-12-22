@@ -169,7 +169,7 @@
 
   $("mail").href = `mailto:${S.email}`;
   $("mail").textContent = S.email;
-  // 연락하기: api/contact.mjs가 메일을 보낸다. 거기에 키가 아직 없으면 Web3Forms로 보내고, 둘 다 없으면 방문자의 메일 앱을 연다.
+  // 연락하기: mail-server/api/contact.mjs가 메일을 보낸다. 거기에 키가 아직 없으면 Web3Forms로 보내고, 둘 다 없으면 방문자의 메일 앱을 연다.
   const form = $("write-form"), status = $("write-status"), send = $("write-send");
   const sendLabel = S.mailKey ? "보내기" : "메일 앱으로 보내기";
   send.textContent = sendLabel;
