@@ -483,7 +483,7 @@ function frame(dt){
  const yw=want.yaw+drift*(playing&&near?(focus%2?.26:-.26):.12*Math.sin(T*.23)),pt=want.pit+drift*.05*Math.sin(T*.31);
  if(focus>=0)lastF=focus;dim+=((near?(wide?.45:.1):1)-dim)*ez(4);
  cam.yaw+=(yw-cam.yaw)*ez(3);cam.pit+=(pt-cam.pit)*ez(3);
- offs+=((wide?(near?0:-.06):near?-.04:-.12)-offs)*ez(2);
+ offs+=((wide?(near?0:-.06):near?-.1:-.2)-offs)*ez(2);
 }
 function mat(){const a=cam.yaw,b=cam.pit,c=Math.cos(a),s=Math.sin(a),C=Math.cos(b),S=Math.sin(b);return [[c,0,-s],[s*S,C,c*S],[s*C,-S,c*C]]} // 행
 const PAL=new Float32Array([.22,.78,.56, 1,.34,.24, 1,.6,.3, .82,.78,1, .44,.34,1, 1,.9,.82,  .0,.42,.33, .8,.09,.06, .84,.52,.02, .42,.43,.47, .07,.14,.56, .1,.09,.08]);

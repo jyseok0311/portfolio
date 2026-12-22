@@ -78,11 +78,12 @@
     if (e.data?.ready) syncScene();
     if (typeof e.data?.paused === "boolean") {
       $("motion").setAttribute("aria-label", e.data.paused ? "움직임 켜기" : "움직임 멈추기");
+      $("motion-row").textContent = e.data.paused ? "움직임과 소리 켜기" : "움직임과 소리 끄기";
       $("motion").querySelector("path").setAttribute("d", e.data.paused ? "M8 5l11 7-11 7z" : "M8 5v14M16 5v14");
     }
   });
   stage.addEventListener("load", syncScene);
-  $("motion").onclick = () => post({ toggle: true });
+  $("motion").onclick = $("motion-row").onclick = () => post({ toggle: true });
 
   // 프로젝트 목록과 분야 필터
   const showProjects = (category) => {
@@ -146,6 +147,7 @@
 
   // 메뉴
   const nav = $("nav");
+  const small = matchMedia("(max-width: 860px)");
   const menuButton = document.querySelector(".menu-button");
   const drops = [...document.querySelectorAll(".drop")];
   const setDrop = (drop, open) => {
@@ -155,7 +157,10 @@
   const setMenu = (open) => {
     nav.classList.toggle("open", open);
     menuButton.setAttribute("aria-expanded", String(open));
-    menuButton.textContent = open ? "닫기" : "메뉴";
+    menuButton.setAttribute("aria-label", open ? "메뉴 닫기" : "메뉴 열기");
+    // 메뉴가 화면을 덮는 동안 뒤쪽은 움직이거나 선택되지 않게 한다.
+    document.documentElement.classList.toggle("menu-open", open);
+    [$("main"), $("contact"), $("motion"), stage].forEach((n) => { n.inert = open; });
   };
   const closeAll = () => { drops.forEach((d) => setDrop(d, false)); setMenu(false); };
 
@@ -175,10 +180,17 @@
   drops.forEach((d) => {
     const b = d.querySelector("button");
     b.onclick = () => {
+      // 휴대전화에서는 펼치지 않고 그 구역으로 바로 간다.
+      if (small.matches) {
+        closeAll();
+        $(b.dataset.for).scrollIntoView();
+        return;
+      }
       const open = b.getAttribute("aria-expanded") !== "true";
       drops.forEach((x) => setDrop(x, x === d && open));
     };
   });
+  small.addEventListener("change", closeAll);
   menuButton.onclick = () => setMenu(!nav.classList.contains("open"));
   nav.addEventListener("click", (e) => { if (e.target.closest("a")) closeAll(); });
   document.addEventListener("click", (e) => { if (!e.target.closest(".header")) closeAll(); });
