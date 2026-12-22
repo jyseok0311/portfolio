@@ -31,11 +31,14 @@ window.SITE = {
   // cover: 프로젝트를 지날 때 입자가 모이는 모양.
   //   lines(정돈되는 줄), ripple(물결), bloom(겹친 고리), dots(점 격자), helix(나선) 중 하나
   // image: 직접 찍은 사진이나 화면을 쓰려면 파일 이름을 적습니다. 예: "images/project1.jpg"
+  // shot: 상세 창에만 보이는 결과물 화면(가로 세로 2:1). shotAlt에는 그 화면을 설명하는 글을 적습니다.
   // link: 결과물 주소 하나. 여러 개면 link 대신 links에 이름과 주소를 적습니다.
   // press: 소개된 기사 목록. from(매체), title(제목), date(날짜), url(원문 주소)을 적습니다.
   projects: [
     {
       id: "ai-maestro",
+      shot: "images/ai-maestro.webp",
+      shotAlt: "AI 마에스트로 성과공유회 안내 페이지 첫 화면",
       title: "AI 마에스트로",
       kind: "업무",
       category: "AI 교육",
@@ -120,6 +123,8 @@ window.SITE = {
     },
     {
       id: "univ-panel",
+      shot: "images/univ-panel.webp",
+      shotAlt: "시도별 대학 수를 지도와 표로 보여 주는 대학 패널 데이터 현황판",
       title: "대학 패널 데이터",
       kind: "개인",
       category: "데이터 분석",
@@ -134,6 +139,8 @@ window.SITE = {
     },
     {
       id: "busan-cctv",
+      shot: "images/busan-cctv.webp",
+      shotAlt: "부산 시내 도로 CCTV 아홉 곳을 격자로 띄운 화면",
       title: "부산 CCTV 멀티뷰",
       kind: "개인",
       category: "웹 서비스",
@@ -148,6 +155,8 @@ window.SITE = {
     },
     {
       id: "online-pnu",
+      shot: "images/online-pnu.webp",
+      shotAlt: "3D로 만든 부산대학교 정문 앞 길",
       title: "온라인 부산대",
       kind: "개인",
       category: "웹 서비스",

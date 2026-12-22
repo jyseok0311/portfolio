@@ -49,7 +49,8 @@
     $("detail-meta").textContent = `${p.kind} 프로젝트, ${p.category}, ${p.year}년`;
     $("detail-title").textContent = p.title;
     const body = $("detail-body");
-    body.replaceChildren(...(p.image ? [picture(p)] : []), el("p", { className: "lead", textContent: p.summary }));
+    body.replaceChildren(...(p.image ? [picture(p)] : []), el("p", { className: "lead", textContent: p.summary }),
+      ...(p.shot ? [el("img", { className: "shot", src: p.shot, alt: p.shotAlt || `${p.title} 화면`, width: 1280, height: 640 })] : []));
     [["풀려던 문제", p.problem], ["한 일", p.work], ["달라진 점", p.result]].forEach(([h, text]) => {
       if (text) body.append(el("div", { className: "part" }, el("h3", { textContent: h }), el("p", { textContent: text })));
     });
