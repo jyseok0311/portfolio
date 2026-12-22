@@ -26,6 +26,7 @@ window.SITE = {
   //   lines(정돈되는 줄), ripple(물결), bloom(겹친 고리), dots(점 격자), helix(나선) 중 하나
   // image: 직접 찍은 사진이나 화면을 쓰려면 파일 이름을 적습니다. 예: "images/project1.jpg"
   // link: 결과물 주소 하나. 여러 개면 link 대신 links에 이름과 주소를 적습니다.
+  // press: 소개된 기사 목록. from(매체), title(제목), date(날짜), url(원문 주소)을 적습니다.
   projects: [
     {
       title: "AI 마에스트로",
@@ -42,6 +43,18 @@ window.SITE = {
         { label: "성과공유회 보기", url: "https://ai-maestro-showcase.vercel.app/concert/" },
         { label: "교육 성과 보기", url: "https://ai-maestro-showcase.vercel.app/" },
         { label: "신청접수 페이지 보기", url: "https://ai-maestro-showcase.vercel.app/apply/" }
+      ],
+      press: [
+        { from: "PNU 포커스", title: "AI 마에스트로 성과공유회 개최", date: "2026. 10. 30.", url: "https://www.pusan.ac.kr/kor/CMS/Board/Board.do?mCode=MN109&mode=view&board_seq=1511865" },
+        { from: "PNU 포커스", title: "부산대, 실무자가 직접 만든 AI 에이전트로 행정 AX 확산", date: "2026. 9. 8.", url: "https://www.pusan.ac.kr/kor/CMS/Board/Board.do?mCode=MN109&mode=view&board_seq=1510928" },
+        { from: "부산대 보도자료", title: "부산대, 실무자가 만든 ‘AI 에이전트’로 행정 AX 확산", date: "2026. 9. 3.", url: "https://www.pusan.ac.kr/kor/CMS/Board/Board.do?mCode=MN114&mode=view&board_seq=1510861" },
+        { from: "부산일보", title: "부산대, 실무자가 만든 ‘AI 에이전트’로 행정 AX 확산", date: "2026. 9. 3.", url: "https://www.busan.com/view/busan/view.php?code=2026090314112969824" },
+        { from: "국제신문", title: "“내 업무에 필요한 AI는 내가 직접 설계·개발한다”", date: "2026. 9. 3.", url: "http://www.kookje.co.kr/news2011/asp/newsbody.asp?key=20260903.99099001033" },
+        { from: "아시아경제", title: "AI가 업무를 바꾼다… 부산대 직원들 직접 만든 ‘AI 에이전트’", date: "2026. 9. 3.", url: "https://www.asiae.co.kr/article/2026090310294345415" },
+        { from: "중도일보", title: "부산대 직원 21명, 업무용 AI 에이전트 12건 개발", date: "2026. 9. 3.", url: "https://www.joongdo.co.kr/web/view.php?key=20260903010001009" },
+        { from: "인더뉴스", title: "부산대, 20개 부서 실무자 AI 에이전트 개발…상향식 AX 확산", date: "2026. 9. 3.", url: "https://inthenews.co.kr/news/article.html?no=91342" },
+        { from: "인디포커스", title: "부산대, 실무자가 만든 ‘AI 에이전트’로 행정 AX 확산", date: "2026. 9. 3.", url: "http://www.indifocus.kr/81577" },
+        { from: "이뉴스투데이", title: "부산대 행정직원이 직접 ‘AI 직원’ 만든다…대학 행정 AX 혁신 속도", date: "2026. 9. 4.", url: "https://www.enewstoday.co.kr/news/articleView.html?idxno=2466670" }
       ]
     },
     {
@@ -68,7 +81,19 @@ window.SITE = {
       problem: "실무자 교육에 이어, 부서의 AI 활용을 이끌 관리자도 AI를 직접 써 볼 자리가 필요했습니다.",
       work: "수요조사 결과를 교육 주제와 일정에 반영하고, 회의자료와 분석보고서, 보도자료, 카드뉴스를 만드는 실습 중심으로 특강을 운영했습니다. 끝난 뒤에는 만족도 조사와 결과를 정리했습니다.",
       result: "실·과장급 관리자 27명이 신청했습니다. 만족도는 5점 만점에 4.90점이었고(17명 응답), 추가 개설 요청이 이어졌습니다.",
-      link: ""
+      link: "",
+      press: [
+        { from: "PNU 포커스", title: "실·과장 AI 에이전트 교육 전국 대학 최초 시행", date: "2026. 11. 10.", url: "https://www.pusan.ac.kr/kor/CMS/Board/Board.do?mCode=MN109&mode=view&board_seq=1512095" },
+        { from: "부산대 보도자료", title: "부산대, 실·과장 대상 「AI 에이전트 교육」 대학 최초 시행", date: "2026. 11. 3.", url: "https://www.pusan.ac.kr/kor/CMS/Board/Board.do?mCode=MN114&mode=view&board_seq=1512260" },
+        { from: "부산일보", title: "부산대, 실·과장 대상 ‘AI 에이전트 교육’ 대학 최초 시행", date: "2026. 11. 3.", url: "https://www.busan.com/view/busan/view.php?code=2026110310494469233" },
+        { from: "중앙일보", title: "부산대, 실·과장 40여명 대상 ‘AI 에이전트’ 교육", date: "2026. 11. 3.", url: "https://www.joongang.co.kr/article/25475402" },
+        { from: "국제신문", title: "AI에 맡길 일 아는 관리자, 더 나은 대학 행정 만든다", date: "2026. 11. 3.", url: "http://www.kookje.co.kr/news2011/asp/newsbody.asp?key=20261103.99099000908" },
+        { from: "베리타스알파", title: "AI에 맡길 일 아는 관리자, 더 나은 대학 행정 만든다", date: "2026. 11. 3.", url: "https://www.veritas-a.com/news/articleView.html?idxno=634854" },
+        { from: "중도일보", title: "부산대, AI 교육 실무자서 관리자까지 확대…40여 명 참여", date: "2026. 11. 3.", url: "https://www.joongdo.co.kr/web/view.php?key=20261103010000955" },
+        { from: "인더뉴스", title: "부산대, 전국 대학 최초 실·과장 AI 에이전트 교육…관리자 40여 명 참여", date: "2026. 11. 3.", url: "https://inthenews.co.kr/news/article.html?no=93948" },
+        { from: "이뉴스투데이", title: "부산대, 전국 대학 최초 실·과장급 ‘AI 에이전트’ 교육…대학 행정 혁신 가속화", date: "2026. 11. 3.", url: "https://www.enewstoday.co.kr/news/articleView.html?idxno=2488083" },
+        { from: "더쎈뉴스", title: "부산대, 행정 실·과장 40여 명 AI 교육…업무용 프로그램 직접 제작", date: "2026. 11. 3.", url: "http://www.mhns.co.kr/news/articleView.html?idxno=767338" }
+      ]
     },
     {
       title: "부산 CCTV 멀티뷰",

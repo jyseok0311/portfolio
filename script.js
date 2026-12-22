@@ -15,7 +15,7 @@
   const picture = (p) => el("img", { className: "picture", src: p.image, alt: `${p.title} 화면`, loading: "lazy" });
 
   // 프로젝트 상세
-  const openProject = (p) => {
+  const openProject = (p, toPress) => {
     $("detail-meta").textContent = `${p.kind} 프로젝트, ${p.category}, ${p.year}년`;
     $("detail-title").textContent = p.title;
     const body = $("detail-body");
@@ -26,7 +26,15 @@
     const links = p.links || (p.link ? [{ label: "결과물 열기", url: p.link }] : []);
     if (links.length) body.append(el("div", { className: "detail-links" }, ...links.map((l) =>
       el("a", { className: "button", href: l.url, target: "_blank", rel: "noopener", textContent: l.label }))));
+    if (p.press) body.append(
+      el("h3", { id: "press", tabIndex: -1, textContent: `소개된 기사 ${p.press.length}건` }),
+      el("ul", { className: "press" }, ...p.press.map((n) => el("li", {},
+        el("a", { href: n.url, target: "_blank", rel: "noopener" },
+          el("strong", { textContent: n.title }),
+          el("span", { textContent: n.from }), el("span", { textContent: n.date }))))));
     $("detail").showModal();
+    $("detail").scrollTop = 0;
+    if (toPress) { $("press").focus({ preventScroll: true }); $("press").scrollIntoView(); }
   };
 
   // 입자 무대: 화면 가운데에 가장 가까운 구역을 알려 주면 입자가 그 모양으로 모인다.
@@ -104,12 +112,19 @@
         const more = el("button", { type: "button", className: "button", textContent: "자세히 보기" });
         more.setAttribute("aria-label", `${p.title} 자세히 보기`);
         more.onclick = () => openProject(p);
+        const acts = el("div", { className: "p-acts" }, more);
+        if (p.press) {
+          const news = el("button", { type: "button", className: "button", textContent: `기사 ${p.press.length}건` });
+          news.setAttribute("aria-label", `${p.title} 소개 기사 ${p.press.length}건 보기`);
+          news.onclick = () => openProject(p, true);
+          acts.append(news);
+        }
         const li = el("li", {},
           el("div", { className: "project-text" },
             el("h3", { textContent: p.title }),
             el("p", { className: "p-sub", textContent: p.summary }),
             el("p", { className: "p-meta" }, el("span", { textContent: `${p.kind} 프로젝트` }), el("span", { textContent: p.category }), el("span", { textContent: p.year })),
-            more));
+            acts));
         if (p.image) li.append(picture(p));
         li.dataset.scene = p.image ? "field" : p.cover;
         // 물결, 점, 나선은 왼쪽에 모이므로 글을 오른쪽에 둔다.
@@ -230,7 +245,7 @@
   const items = [
     ...S.projects.map((p) => ({
       title: p.title, note: `${p.kind} 프로젝트, ${p.category}`,
-      text: [p.title, `${p.kind} 프로젝트`, p.category, p.summary, p.problem, p.work, p.result].join(" "),
+      text: [p.title, `${p.kind} 프로젝트`, p.category, p.summary, p.problem, p.work, p.result, ...(p.press || []).map((n) => `${n.from} ${n.title}`)].join(" "),
       go: () => openProject(p)
     })),
     ...S.posts.map((p) => ({
