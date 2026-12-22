@@ -79,12 +79,9 @@ main > section:not(.hero) { pointer-events: auto; }
 }
 .header::before { transition: opacity .2s; }
 .on-hero .header::before { opacity: 0; }
-.brand { display: flex; align-items: center; justify-self: start; gap: 16px; white-space: nowrap; text-decoration: none; }
-.sign { height: 54px; overflow: visible; fill: currentColor; font: 100px "Zhi Mang Xing", "Batang", serif; }
-.sign .thin { stroke: currentColor; stroke-width: 1.6; }
-.who { display: grid; gap: 1px; line-height: 1.35; }
-.who strong { font-size: 16px; font-weight: 650; letter-spacing: -0.01em; }
-.who span { color: var(--soft); font-size: 13px; }
+.brand { display: grid; justify-self: start; gap: 1px; line-height: 1.25; white-space: nowrap; text-decoration: none; }
+.brand span { color: var(--soft); font-size: 13px; }
+.brand strong { font-size: 22px; font-weight: 650; letter-spacing: -0.02em; }
 .nav { display: flex; align-items: center; gap: 2px; padding: 4px; border-radius: 26px; }
 .nav > a, .nav button, .menu-button, .search-button {
   display: inline-flex; align-items: center; min-height: 44px; padding: 8px 20px;
@@ -284,8 +281,6 @@ dialog h2:focus-visible { outline: 0; }
 .search-results small { display: block; font-size: 15px; color: var(--soft); }
 #search-status { margin-top: 12px; color: var(--soft); }
 
-@media (max-width: 1180px) { .who span { display: none; } }
-
 /* 휴대전화와 작은 태블릿 */
 @media (max-width: 860px) {
   html { scroll-padding-top: 60px; -webkit-tap-highlight-color: transparent; }
@@ -293,8 +288,8 @@ dialog h2:focus-visible { outline: 0; }
 
   /* 검색과 메뉴는 한 묶음이고, 메뉴를 열면 상단과 이어진 한 화면이 된다 */
   .header { display: flex; gap: 0; min-height: 60px; }
-  .brand { gap: 10px; margin-right: auto; }
-  .sign { height: 44px; }
+  .brand { gap: 0; margin-right: auto; }
+  .brand strong { font-size: 20px; }
   .tools { padding: 2px; }
   .search-button, .menu-button { justify-content: center; width: 48px; padding: 0; }
   .search-button { gap: 0; font-size: 0; }
