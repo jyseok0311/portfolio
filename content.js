@@ -26,6 +26,7 @@ window.SITE = {
     { label: "GitHub", url: "https://github.com/jyseok0311" }
   ],
 
+  // id: 프로젝트를 바로 여는 주소에 쓰는 영문 이름. 예: 홈페이지 주소 뒤에 #project/ai-maestro
   // kind: "업무" 또는 "개인". 화면 아래 메뉴에서 나눠 볼 때 쓰입니다.
   // cover: 프로젝트를 지날 때 입자가 모이는 모양.
   //   lines(정돈되는 줄), ripple(물결), bloom(겹친 고리), dots(점 격자), helix(나선) 중 하나
@@ -34,6 +35,7 @@ window.SITE = {
   // press: 소개된 기사 목록. from(매체), title(제목), date(날짜), url(원문 주소)을 적습니다.
   projects: [
     {
+      id: "ai-maestro",
       title: "AI 마에스트로",
       kind: "업무",
       category: "AI 교육",
@@ -63,6 +65,7 @@ window.SITE = {
       ]
     },
     {
+      id: "manager-ai",
       title: "관리자 AI 특강",
       kind: "업무",
       category: "AI 교육",
@@ -88,6 +91,7 @@ window.SITE = {
       ]
     },
     {
+      id: "ax-policy",
       title: "AX 정책동향 분석",
       kind: "업무",
       category: "정책 연구",
@@ -101,6 +105,7 @@ window.SITE = {
       link: ""
     },
     {
+      id: "univ-compare",
       title: "동남권 대학 비교",
       kind: "업무",
       category: "정책 연구",
@@ -114,6 +119,7 @@ window.SITE = {
       link: ""
     },
     {
+      id: "univ-panel",
       title: "대학 패널 데이터",
       kind: "개인",
       category: "데이터 분석",
@@ -127,6 +133,7 @@ window.SITE = {
       link: "https://jyseok0311.github.io/univ-panel-dashboard/"
     },
     {
+      id: "busan-cctv",
       title: "부산 CCTV 멀티뷰",
       kind: "개인",
       category: "웹 서비스",
@@ -140,6 +147,7 @@ window.SITE = {
       link: "https://jyseok0311.github.io/busan-cctv-multiview/"
     },
     {
+      id: "online-pnu",
       title: "온라인 부산대",
       kind: "개인",
       category: "웹 서비스",

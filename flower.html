@@ -230,6 +230,16 @@ function ring(e,l,i){
 
 /* ───────── 4. WebGL2 ───────── */
 const cv=$('gl'),gl=cv.getContext('webgl2',{antialias:false,alpha:false,powerPreference:'high-performance'});
+// 그래픽 연결이 끊기면(다른 앱을 오래 쓰다 돌아올 때 등) 이 틀만 다시 불러온다. 쓰던 글자는 이어 간다. 1분에 세 번까지만 한다.
+const kept=(()=>{try{const k=JSON.parse(sessionStorage.kept||'null');delete sessionStorage.kept;return k}catch{return null}})();
+cv.addEventListener('webglcontextlost',e=>{
+ e.preventDefault();self.hold=true;
+ const again=()=>{
+  if(document.hidden)return document.addEventListener('visibilitychange',again,{once:true});
+  try{const n=Date.now(),t=JSON.parse(sessionStorage.lost||'[]').filter(x=>n-x<6e4);if(t.length>2){$('no').textContent='그래픽 연결이 끊겼습니다. 페이지를 새로 고쳐 주세요.';$('no').style.display='grid';return}
+   sessionStorage.lost=JSON.stringify([...t,n]);sessionStorage.kept=JSON.stringify({text:$('t').value,still:self.stopped?.()})}catch{return}
+  location.reload()};
+ setTimeout(again,400)});
 if(!gl){$('no').style.display='grid';$('dock').style.display='none'}
 else{
 const mobile=matchMedia('(max-width:760px),(pointer:coarse)').matches, MAX=mobile?70000:150000, DUST=.02; let N=MAX;
@@ -577,8 +587,9 @@ addEventListener('resize',()=>{if(self.hold)draw(.001)});
 /* ───────── 10. 시작 ───────── */
 const boot=(d={})=>{$('t').value=d.text??(window.SITE?.flower||'어서 오세요');setText($('t').value);if(d.paper)$('mat').click()};
 window.claude?.hot?.snapshot?.(()=>({text:$('t').value,paper:paperTo}));
-size();boot();if(window.claude?.hot?.ready)window.claude.hot.ready(d=>{if(d&&d.text!==undefined)boot(d)});
-later=3.2;cam.d=overview()*1.5;
+self.stopped=()=>paused;
+size();boot(kept||{});if(window.claude?.hot?.ready)window.claude.hot.ready(d=>{if(d&&d.text!==undefined)boot(d)});
+later=kept?0:3.2;cam.d=overview()*1.5;
 let last=0,slow=0,fr=0;
 function loop(now){requestAnimationFrame(loop);if(self.hold)return;const ms=Math.min(100,now-(last||now));last=now;const dt=Math.min(ms/1000,.05);
  if(later>0&&!scn&&(later-=dt)<=0)play();
@@ -587,6 +598,7 @@ function loop(now){requestAnimationFrame(loop);if(self.hold)return;const ms=Math
  {slow+=ms;if(++fr===90){const a=slow/90;fr=slow=0;if(a>30){if(dprK>.6){dprK*=.8;size()}else if(N>40000){N=N*.7|0;scn?stale=true:assign()}}}}}
 self.sorikkot={parse,step(s){for(let i=0;i<s*50;i++){frame(.02);if(i%1===0)draw(.02)}},get syl(){return syl},audio,sound,get ac(){return [ac,mas,end]},play,setText,ring1,set low(n){N=n;assign()}};
 if(calm){later=0;self.sorikkot.step(4);paused=true;rest()}
+if(kept?.still&&!paused){self.sorikkot.step(2);paused=true;rest()}
 tell({ready:true});
 // 스크롤 중에 끊기지 않도록 모양을 한가할 때 미리 만들어 둔다.
 Object.keys(SCN).forEach((k,i)=>setTimeout(()=>{bank[k]=bank[k]||build(k)},500+i*260));

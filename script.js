@@ -14,6 +14,36 @@
 
   const picture = (p) => el("img", { className: "picture", src: p.image, alt: `${p.title} 화면`, loading: "lazy" });
 
+  // 뒤로 가기: 창이나 메뉴를 열 때 방문 기록을 하나 남겨, 뒤로 가면 페이지를 떠나지 않고 열린 것만 닫는다.
+  const layer = () => history.state?.layer;
+  const enter = (id, hash) => {
+    layered = true;
+    const here = location.pathname + location.search, url = hash || here;
+    if (layer()) return history.replaceState({ layer: id }, "", url);
+    // 주소에 #contact 같은 자리가 남아 있으면 닫을 때 화면이 그리로 튀므로 지운다.
+    history.replaceState(null, "", here);
+    history.scrollRestoration = "manual";
+    history.pushState({ layer: id }, "", url);
+  };
+  // 이어서 다른 창이 열리거나 다른 구역으로 옮겨 가면 기록이 이미 바뀌어 있으므로 그대로 둔다.
+  const leave = (id) => setTimeout(() => {
+    if (layer() === id) history.back(); else if (!layer()) { layered = false; history.scrollRestoration = "auto"; }
+  });
+  // 닫히면서 브라우저가 화면 위치를 바꾸지 않도록, 보던 자리를 기억해 둔다.
+  let lastY = scrollY, layered = false, pin = 0;
+  addEventListener("scroll", () => { lastY = scrollY; }, { passive: true });
+  const stay = () => {
+    const y = lastY, back = () => { if (Math.abs(scrollY - y) > 1) scrollTo({ top: y, behavior: "instant" }); };
+    pin = requestAnimationFrame(back);
+    back();
+  };
+  // 창이나 메뉴를 닫고 다른 구역으로 갈 때는 기록이 정리된 다음에 움직인다.
+  const afterLeave = (go) => {
+    if (layer()) addEventListener("popstate", () => setTimeout(() => { cancelAnimationFrame(pin); go(); }, 60), { once: true }); else go();
+  };
+  const show = (id, hash) => { enter(id, hash); $(id).showModal(); };
+  const linked = () => S.projects.find((p) => p.id && location.hash === `#project/${p.id}`);
+
   // 프로젝트 상세
   const openProject = (p, toPress) => {
     $("detail-meta").textContent = `${p.kind} 프로젝트, ${p.category}, ${p.year}년`;
@@ -32,7 +62,7 @@
         el("a", { href: n.url, target: "_blank", rel: "noopener" },
           el("strong", { textContent: n.title }),
           el("span", { textContent: n.from }), el("span", { textContent: n.date }))))));
-    $("detail").showModal();
+    if (!$("detail").open) show("detail", p.id && `#project/${p.id}`);
     body.parentElement.scrollTop = 0;
     if (toPress) { $("press").focus({ preventScroll: true }); $("press").scrollIntoView(); }
   };
@@ -115,7 +145,7 @@
   });
   addEventListener("message", (e) => {
     if (e.source !== stage.contentWindow) return;
-    if (e.data?.ready) syncScene();
+    if (e.data?.ready) { setTyping(false); post({ compose: fitStage.open }); syncScene(); }
     if (typeof e.data?.typing === "boolean") setTyping(e.data.typing);
     if (typeof e.data?.paused === "boolean") {
       $("motion").setAttribute("aria-label", e.data.paused ? "움직임 켜기" : "움직임 멈추기");
@@ -157,6 +187,7 @@
             el("p", { className: "p-meta" }, el("span", { textContent: `${p.kind} 프로젝트` }), el("span", { textContent: p.category }), el("span", { textContent: p.year })),
             acts));
         if (p.image) li.append(picture(p));
+        li.dataset.id = p.id || "";
         li.dataset.scene = p.image ? "field" : p.cover;
         // 물결, 점, 나선은 왼쪽에 모이므로 글을 오른쪽에 둔다.
         if (["ripple", "dots", "helix"].includes(p.cover)) li.classList.add("right");
@@ -210,7 +241,7 @@
   $("open-write").onclick = () => {
     if (form.hidden) { form.reset(); form.hidden = false; }
     status.replaceChildren();
-    $("write").showModal();
+    show("write");
     $("write-email").focus();
   };
   form.onsubmit = async (e) => {
@@ -259,6 +290,7 @@
     drop.querySelector(".drop-panel").classList.toggle("open", open);
   };
   const setMenu = (open) => {
+    if (open !== nav.classList.contains("open")) { if (open) enter("menu"); else leave("menu"); }
     nav.classList.toggle("open", open);
     menuButton.setAttribute("aria-expanded", String(open));
     menuButton.setAttribute("aria-label", open ? "메뉴 닫기" : "메뉴 열기");
@@ -273,7 +305,11 @@
       el("p", { textContent: `${kind} 프로젝트` }),
       ...S.projects.filter((p) => p.kind === kind).map((p) => {
         const a = el("a", { href: "#projects", textContent: p.title });
-        a.onclick = () => openProject(p);
+        a.onclick = (e) => {
+          e.preventDefault();
+          $("projects").scrollIntoView({ behavior: "instant" });
+          openProject(p);
+        };
         return a;
       })));
   });
@@ -291,7 +327,7 @@
       // 휴대전화에서는 펼치지 않고 그 구역으로 바로 간다.
       if (small.matches) {
         closeAll();
-        $(b.dataset.for).scrollIntoView();
+        afterLeave(() => $(b.dataset.for).scrollIntoView());
         return;
       }
       const open = b.getAttribute("aria-expanded") !== "true";
@@ -320,7 +356,7 @@
     ...S.posts.map((p) => ({
       title: p.title, note: `연구, ${p.topic}`,
       text: [p.title, p.topic, p.summary].join(" "),
-      go: () => { if (p.url) location.href = p.url; else $("writing").scrollIntoView(); }
+      go: () => { if (p.url) location.href = p.url; else afterLeave(() => $("writing").scrollIntoView()); }
     }))
   ];
   const runSearch = () => {
@@ -339,7 +375,7 @@
     closeAll();
     $("search-input").value = "";
     runSearch();
-    $("search").showModal();
+    show("search");
     $("search-input").focus();
   };
   $("search-input").oninput = runSearch;
@@ -350,11 +386,12 @@
     closeAll();
     $("why-title").textContent = e.data.title;
     $("why-body").innerHTML = e.data.html;
-    $("why").showModal();
+    show("why");
     $("why").scrollTop = 0;
   });
 
   document.querySelectorAll("dialog").forEach((d) => {
+    d.addEventListener("close", () => leave(d.id));
     d.querySelector("[data-close]").onclick = () => d.close();
     d.addEventListener("click", (e) => {
       const r = d.getBoundingClientRect();
@@ -362,6 +399,30 @@
       if (e.target === d && outside) d.close();
     });
   });
+
+  // 주소에 프로젝트가 적혀 있으면 그 자리로 가서 상세 창을 연다.
+  const openLinked = () => {
+    const p = linked();
+    if (!p) return;
+    if (!layer()) history.replaceState(null, "", location.pathname + location.search);
+    [...$("project-list").children].find((li) => li.dataset.id === p.id)?.scrollIntoView({ behavior: "instant" });
+    openProject(p);
+  };
+  addEventListener("popstate", () => {
+    const now = layer();
+    document.querySelectorAll("dialog[open]").forEach((d) => { if (d.id !== now) d.close(); });
+    if (now !== "menu" && nav.classList.contains("open")) closeAll();
+    if (!now) {
+      // 메뉴에서 #contact 같은 자리로 간 것이면 그대로 가게 둔다.
+      if (layered && !location.hash) stay();
+      layered = false;
+      history.scrollRestoration = "auto";
+    }
+    openLinked();
+  });
+  // 새로 고치면 상세 말고는 열려 있던 창이 없으므로 남은 기록 표시를 지운다.
+  if (layer() && !linked()) history.replaceState(null, "");
+  openLinked();
 
   // 리퀴드 글라스: 유리 가장자리에서 뒤 화면이 휘어 보이게 한다.
   // 배경에 굴절 필터를 쓸 수 있는 크롬 계열 PC에서만 켜고, 나머지는 CSS의 흐림과 반사광만 쓴다.
