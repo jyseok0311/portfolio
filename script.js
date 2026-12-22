@@ -21,7 +21,7 @@
     const body = $("detail-body");
     body.replaceChildren(...(p.image ? [picture(p)] : []), el("p", { className: "lead", textContent: p.summary }));
     [["풀려던 문제", p.problem], ["한 일", p.work], ["달라진 점", p.result]].forEach(([h, text]) => {
-      if (text) body.append(el("h3", { textContent: h }), el("p", { textContent: text }));
+      if (text) body.append(el("div", { className: "part" }, el("h3", { textContent: h }), el("p", { textContent: text })));
     });
     const links = p.links || (p.link ? [{ label: "결과물 열기", url: p.link }] : []);
     if (links.length) body.append(el("div", { className: "detail-links" }, ...links.map((l) =>
@@ -33,7 +33,7 @@
           el("strong", { textContent: n.title }),
           el("span", { textContent: n.from }), el("span", { textContent: n.date }))))));
     $("detail").showModal();
-    $("detail").scrollTop = 0;
+    body.parentElement.scrollTop = 0;
     if (toPress) { $("press").focus({ preventScroll: true }); $("press").scrollIntoView(); }
   };
 

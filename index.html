@@ -100,9 +100,11 @@
       <label for="search-input">프로젝트와 연구 검색</label>
       <button class="close" type="button" data-close aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6.5 6.5 11 11M17.5 6.5l-11 11"/></svg></button>
     </div>
-    <input id="search-input" type="search" autocomplete="off" placeholder="예: 챗봇">
-    <ul id="search-results" class="search-results"></ul>
-    <p id="search-status" role="status"></p>
+    <div class="dialog-body">
+      <input id="search-input" type="search" autocomplete="off" placeholder="예: 챗봇">
+      <ul id="search-results" class="search-results"></ul>
+      <p id="search-status" role="status"></p>
+    </div>
   </dialog>
 
   <dialog id="detail" aria-labelledby="detail-title">
@@ -110,8 +112,10 @@
       <span id="detail-meta"></span>
       <button class="close" type="button" data-close aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6.5 6.5 11 11M17.5 6.5l-11 11"/></svg></button>
     </div>
-    <h2 id="detail-title" tabindex="-1" autofocus></h2>
-    <div id="detail-body"></div>
+    <div class="dialog-body">
+      <h2 id="detail-title" tabindex="-1" autofocus></h2>
+      <div id="detail-body"></div>
+    </div>
   </dialog>
 
   <dialog id="write" aria-labelledby="write-title">
@@ -119,16 +123,18 @@
       <h2 id="write-title">연락하기</h2>
       <button class="close" type="button" data-close aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6.5 6.5 11 11M17.5 6.5l-11 11"/></svg></button>
     </div>
-    <form id="write-form">
-      <label for="write-email">답장받을 이메일</label>
-      <input id="write-email" name="email" type="email" autocomplete="email" maxlength="200" required placeholder="name@example.com">
-      <label for="write-message">내용</label>
-      <textarea id="write-message" name="message" rows="7" maxlength="5000" required></textarea>
-      <input class="trap" name="botcheck" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
-      <p class="write-note" id="write-note"></p>
-      <button class="button light" type="submit" id="write-send">보내기</button>
-    </form>
-    <p id="write-status" role="status"></p>
+    <div class="dialog-body">
+      <form id="write-form">
+        <label for="write-email">답장받을 이메일</label>
+        <input id="write-email" name="email" type="email" autocomplete="email" maxlength="200" required placeholder="name@example.com">
+        <label for="write-message">내용</label>
+        <textarea id="write-message" name="message" rows="7" maxlength="5000" required></textarea>
+        <input class="trap" name="botcheck" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <p class="write-note" id="write-note"></p>
+        <button class="button light" type="submit" id="write-send">보내기</button>
+      </form>
+      <p id="write-status" role="status"></p>
+    </div>
   </dialog>
 
   <dialog id="why" aria-labelledby="why-title">
@@ -136,7 +142,9 @@
       <h2 id="why-title" tabindex="-1" autofocus></h2>
       <button class="close" type="button" data-close aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6.5 6.5 11 11M17.5 6.5l-11 11"/></svg></button>
     </div>
-    <div id="why-body"></div>
+    <div class="dialog-body">
+      <div id="why-body"></div>
+    </div>
   </dialog>
 
   <script src="content.js"></script>
