@@ -53,7 +53,7 @@
       if (best) post(best);
       // 첫 화면의 입력창과 겹치지 않게 분야 메뉴는 프로젝트에 들어선 뒤 나타난다.
       document.body.classList.toggle("at-hero", best?.scene === "hero");
-      document.body.classList.toggle("on-hero", scrollY < $("top").offsetHeight - 72);
+      document.body.classList.toggle("on-hero", scrollY < 20);
     });
   };
   addEventListener("scroll", syncScene, { passive: true });
