@@ -76,8 +76,6 @@ header nav button{height:54px}
 #cap{left:28px;bottom:104px;width:300px}
 #cap h2,dialog h2{font-weight:600;letter-spacing:-.035em}
 #cap:empty{display:none}
-#go{background:#f4b698;border-color:#f4b698;color:#261a2f;font-weight:500}
-#go:hover{background:#ffcfb8}
 form{width:min(520px,100%)}
 #t{font-size:18px}
 body.play header{opacity:1;pointer-events:auto}
@@ -93,11 +91,14 @@ body.play header{opacity:1;pointer-events:auto}
 /* 홈페이지 메뉴와 같은 유리 재질 */
 header nav button,#t,#go{border:0}
 header nav button,#t{color:#fff;background:#ffffff14;-webkit-backdrop-filter:blur(5px) saturate(1.5) brightness(.8);backdrop-filter:blur(5px) saturate(1.5) brightness(.8);box-shadow:inset 0 5px 8px -6px #d3b0ff73,inset 0 -5px 8px -6px #d3b0ff59,inset 0 0 2.5px #d3b0ff4d}
+#go{position:relative;color:#fff;font-weight:550;background:#f4b6985c;-webkit-backdrop-filter:blur(5px) saturate(1.5) brightness(.8);backdrop-filter:blur(5px) saturate(1.5) brightness(.8);box-shadow:inset 0 6px 10px -6px #ffd9c4a6,inset 0 -6px 10px -6px #ffd9c480,inset 0 0 3px #ffd9c466;transition:background .2s}
+#go:hover{background:#f4b69885}
 header nav button,.tx{position:relative}
 .tx{flex:1;display:flex;border-radius:999px}
 #t{width:100%}
-header nav button::after,.tx::after{content:"";position:absolute;inset:0;padding:1px;border-radius:inherit;pointer-events:none;background:radial-gradient(46% 30% at 50% 0,#f3e6ff99,#f3e6ff00),radial-gradient(46% 30% at 50% 100%,#f3e6ff80,#f3e6ff00),linear-gradient(#cfa8ffcc,#b98cf580 14%,#0e0614cc 40%,#0e0614cc 60%,#b98cf566 86%,#cfa8ffb3);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
-@media(prefers-reduced-transparency:reduce){header nav button,#t{background:#2b1a35;-webkit-backdrop-filter:none;backdrop-filter:none}}
+header nav button::after,.tx::after,#go::after{content:"";position:absolute;inset:0;padding:1px;border-radius:inherit;pointer-events:none;background:radial-gradient(46% 30% at 50% 0,#f3e6ff99,#f3e6ff00),radial-gradient(46% 30% at 50% 100%,#f3e6ff80,#f3e6ff00),linear-gradient(#cfa8ffcc,#b98cf580 14%,#0e0614cc 40%,#0e0614cc 60%,#b98cf566 86%,#cfa8ffb3);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+#go::after{background:radial-gradient(46% 30% at 50% 0,#fff3ebb3,#fff3eb00),radial-gradient(46% 30% at 50% 100%,#fff3eb99,#fff3eb00),linear-gradient(#ffd0b5e6,#f4b69899 14%,#2a0f12b3 40%,#2a0f12b3 60%,#f4b69880 86%,#ffd0b5cc)}
+@media(prefers-reduced-transparency:reduce){#go{background:#7d5058}header nav button,#t{background:#2b1a35;-webkit-backdrop-filter:none;backdrop-filter:none}}
 </style>
 <canvas id="gl" aria-label="입력한 한글이 입자로 모여 꽃으로 피어나는 3D 화면"></canvas>
 <header>

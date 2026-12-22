@@ -44,7 +44,7 @@ main > section:not(.hero) { pointer-events: auto; }
 /* 리퀴드 글라스: 뒤 화면을 비추는 면과 가장자리의 반사광 */
 .glass { --lens: ; isolation: isolate; }
 .glass:not(.motion, .drop-panel, .filter-bar) { position: relative; }
-.glass::before, .button:not(.light)::before {
+.glass::before, .button::before {
   content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
   background: #ffffff14;
   -webkit-backdrop-filter: blur(5px) saturate(1.5) brightness(.8);
@@ -52,7 +52,7 @@ main > section:not(.hero) { pointer-events: auto; }
   box-shadow: inset 0 5px 8px -6px #d3b0ff73, inset 0 -5px 8px -6px #d3b0ff59, inset 0 0 2.5px #d3b0ff4d;
 }
 /* 외곽선: 위아래는 배경색을 띤 밝은 빛, 양옆은 어두운 선으로 유리 두께를 보인다 */
-.glass::after, .button:not(.light)::after, .close::after, dialog::after {
+.glass::after, .button::after, .close::after, dialog::after {
   content: ""; position: absolute; inset: 0; padding: 1px; border-radius: inherit; pointer-events: none;
   background:
     radial-gradient(46% 30% at 50% 0, #f3e6ff99, #f3e6ff00),
@@ -63,7 +63,7 @@ main > section:not(.hero) { pointer-events: auto; }
   mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
 }
 @media (prefers-reduced-transparency: reduce) {
-  .glass::before, .button:not(.light)::before { background: var(--night); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .glass::before, .button::before { background: var(--night); -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 
 /* 상단 메뉴: 이름과 소속, 가운데 메뉴 묶음, 검색 */
@@ -116,8 +116,18 @@ main > section:not(.hero) { pointer-events: auto; }
   position: relative; isolation: isolate; border: 0; border-radius: 24px; background: none; color: #fff; text-decoration: none;
 }
 .button:hover { background: var(--veil); }
-.button.light { background: var(--peach); color: var(--ink); }
-.button.light:hover { background: #ffcfb8; }
+/* 중요한 버튼은 살구빛이 도는 유리로 구분한다 */
+.button.light { font-weight: 550; }
+.button.light::before { background: #f4b6985c; box-shadow: inset 0 6px 10px -6px #ffd9c4a6, inset 0 -6px 10px -6px #ffd9c480, inset 0 0 3px #ffd9c466; transition: background .2s; }
+.button.light::after {
+  background:
+    radial-gradient(46% 30% at 50% 0, #fff3ebb3, #fff3eb00),
+    radial-gradient(46% 30% at 50% 100%, #fff3eb99, #fff3eb00),
+    linear-gradient(#ffd0b5e6, #f4b69899 14%, #2a0f12b3 40%, #2a0f12b3 60%, #f4b69880 86%, #ffd0b5cc);
+}
+.button.light:hover { background: none; }
+.button.light:hover::before { background: #f4b69885; }
+@media (prefers-reduced-transparency: reduce) { .button.light::before { background: #7d5058; } }
 
 /* 첫 화면 */
 .hero { height: 100vh; height: 100svh; min-height: 660px; margin-top: -72px; }
