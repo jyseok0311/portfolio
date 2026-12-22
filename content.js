@@ -150,7 +150,7 @@ window.SITE = {
       summary: "부산시 공개 교통 CCTV를 여러 대 동시에 보는 웹앱",
       problem: "기존 사이트에서는 CCTV를 한 번에 하나씩만 볼 수 있었습니다.",
       work: "부산시가 공개하는 영상을 격자로 띄우고, 사고와 공사 알림, 지도, 주차장 정보를 함께 보여 주도록 만들었습니다.",
-      result: "일반 CCTV 355곳과 스마트교차로 89곳을 한 화면에서 골라 볼 수 있습니다.",
+      result: "일반 CCTV 355곳과 스마트교차로 138곳을 한 화면에서 골라 볼 수 있습니다.",
       link: "https://jyseok0311.github.io/busan-cctv-multiview/"
     },
     {
