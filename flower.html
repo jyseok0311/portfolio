@@ -92,10 +92,11 @@ body.play header{opacity:1;pointer-events:auto}
 }
 /* 홈페이지 메뉴와 같은 유리 재질 */
 header nav button,#t,#go{border:0}
-header nav button,#t{color:#fff;background:linear-gradient(#ffffff24,#ffffff0a 45%,#ffffff14),#2b1a354d;-webkit-backdrop-filter:blur(7px) saturate(1.7) brightness(.86);backdrop-filter:blur(7px) saturate(1.7) brightness(.86);box-shadow:inset 0 6px 12px -8px #ffffff38,inset 0 -10px 18px -14px #ffffff40,0 0 1px #160c1b80,0 10px 28px #160c1b4d}
-#t{box-shadow:inset 0 1px 1px #ffffff52,inset 0 -1px 1px #ffffff29,inset 0 0 0 1px #ffffff0f,inset 0 -10px 18px -14px #ffffff40,0 10px 28px #160c1b4d}
-header nav button{position:relative}
-header nav button::after{content:"";position:absolute;inset:0;padding:1px;border-radius:inherit;pointer-events:none;background:radial-gradient(45% 110% at 16% 0,#ffffff80,#ffffff00),radial-gradient(45% 110% at 84% 100%,#ffffff4d,#ffffff00),linear-gradient(#ffffff47,#ffffff0f 50%,#ffffff24);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+header nav button,#t{color:#fff;background:#ffffff14;-webkit-backdrop-filter:blur(5px) saturate(1.5) brightness(.8);backdrop-filter:blur(5px) saturate(1.5) brightness(.8);box-shadow:inset 0 5px 8px -6px #d3b0ff73,inset 0 -5px 8px -6px #d3b0ff59,inset 0 0 2.5px #d3b0ff4d}
+header nav button,.tx{position:relative}
+.tx{flex:1;display:flex;border-radius:999px}
+#t{width:100%}
+header nav button::after,.tx::after{content:"";position:absolute;inset:0;padding:1px;border-radius:inherit;pointer-events:none;background:radial-gradient(46% 30% at 50% 0,#f3e6ff99,#f3e6ff00),radial-gradient(46% 30% at 50% 100%,#f3e6ff80,#f3e6ff00),linear-gradient(#cfa8ffcc,#b98cf580 14%,#0e0614cc 40%,#0e0614cc 60%,#b98cf566 86%,#cfa8ffb3);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
 @media(prefers-reduced-transparency:reduce){header nav button,#t{background:#2b1a35;-webkit-backdrop-filter:none;backdrop-filter:none}}
 </style>
 <canvas id="gl" aria-label="입력한 한글이 입자로 모여 꽃으로 피어나는 3D 화면"></canvas>
@@ -105,7 +106,7 @@ header nav button::after{content:"";position:absolute;inset:0;padding:1px;border
 <section id="cap" aria-live="polite"></section>
 <div id="dock">
  <div id="eg" hidden></div>
- <form id="f"><input id="t" maxlength="40" autocomplete="off" spellcheck="false" placeholder="이름이나 문장을 써 보세요" aria-label="한글 문장"><button id="go">울리기</button></form>
+ <form id="f"><span class="tx"><input id="t" maxlength="40" autocomplete="off" spellcheck="false" placeholder="이름이나 문장을 써 보세요" aria-label="한글 문장"></span><button id="go">울리기</button></form>
 </div>
 <dialog id="d" aria-labelledby="dh">
  <h2 id="dh" tabindex="-1" autofocus style="outline:0">글자 안에 이미 있던 악보</h2>
