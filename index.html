@@ -124,8 +124,8 @@
       <input id="write-email" name="email" type="email" autocomplete="email" maxlength="200" required placeholder="name@example.com">
       <label for="write-message">내용</label>
       <textarea id="write-message" name="message" rows="7" maxlength="5000" required></textarea>
-      <input class="trap" name="_honey" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
-      <p class="write-note">적은 이메일과 내용은 답장하는 데만 쓰며, 해외 메일 전달 서비스 FormSubmit을 거쳐 전달됩니다.</p>
+      <input class="trap" name="botcheck" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <p class="write-note" id="write-note"></p>
       <button class="button light" type="submit" id="write-send">보내기</button>
     </form>
     <p id="write-status" role="status"></p>

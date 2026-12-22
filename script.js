@@ -177,8 +177,13 @@
       $("copy-status").textContent = "복사하지 못했습니다. 주소를 직접 선택해 복사하세요.";
     }
   };
-  // 연락하기: 정적 페이지라 메일 전달은 FormSubmit이 맡는다. 처음 한 번은 받는 사람이 확인 메일을 눌러야 켜진다.
-  const form = $("write-form"), status = $("write-status");
+  // 연락하기: 정적 페이지라 메일 전달은 Web3Forms가 맡는다. 키가 없으면 방문자의 메일 앱을 연다.
+  const form = $("write-form"), status = $("write-status"), send = $("write-send");
+  const sendLabel = S.mailKey ? "보내기" : "메일 앱으로 보내기";
+  send.textContent = sendLabel;
+  $("write-note").textContent = S.mailKey
+    ? "적은 이메일과 내용은 답장하는 데만 씁니다. 해외 메일 전달 서비스 Web3Forms를 거쳐 전달되고, 그곳에 일정 기간 보관됩니다."
+    : "누르면 쓰시는 메일 앱에 내용이 옮겨집니다. 메일 앱에서 보내기를 눌러야 전달됩니다.";
   $("open-write").onclick = () => {
     if (form.hidden) { form.reset(); form.hidden = false; }
     status.replaceChildren();
@@ -189,28 +194,34 @@
     e.preventDefault();
     const email = $("write-email").value.trim(), message = $("write-message").value.trim();
     if (!message) { status.textContent = "내용을 적어 주세요."; $("write-message").focus(); return; }
-    $("write-send").disabled = true;
-    $("write-send").textContent = "보내는 중";
+    const subject = "포트폴리오를 보고 연락드립니다";
+    const mailto = `mailto:${S.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(`${message}\n\n답장받을 이메일: ${email}`)}`;
+    if (!S.mailKey) {
+      status.replaceChildren("메일 앱이 열리지 않으면 ", el("a", { href: `mailto:${S.email}`, textContent: S.email }), " 주소로 직접 보내 주세요.");
+      location.href = mailto;
+      return;
+    }
+    send.disabled = true;
+    send.textContent = "보내는 중";
     status.replaceChildren();
     try {
-      const res = await fetch(`https://formsubmit.co/ajax/${S.email}`, {
+      const res = await fetch("https://api.web3forms.com/submit", {
         method: "POST",
         headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify({ email, message, _subject: "[포트폴리오] 새 연락이 왔습니다", _template: "box", _honey: form.elements._honey.value }),
-        signal: AbortSignal.timeout?.(40000),
+        body: JSON.stringify({ access_key: S.mailKey, subject, from_name: "포트폴리오 홈페이지", email, message, botcheck: form.elements.botcheck.value }),
+        signal: AbortSignal.timeout?.(20000),
       });
       const answer = await res.json();
-      if (!res.ok || String(answer.success) !== "true") throw new Error(answer.message);
+      if (!res.ok || !answer.success) throw new Error(answer.message);
       form.hidden = true;
       status.textContent = `메일을 보냈습니다. ${email} 주소로 답장드리겠습니다.`;
     } catch (err) {
       console.warn("메일 전달 실패:", err.message);
-      const body = encodeURIComponent(`${message}\n\n답장받을 이메일: ${email}`);
       status.replaceChildren("메일을 보내지 못했습니다. 적은 내용은 그대로 있으니 다시 보내거나 ",
-        el("a", { href: `mailto:${S.email}?subject=${encodeURIComponent("포트폴리오를 보고 연락드립니다")}&body=${body}`, textContent: "메일 앱으로 보내세요" }), ".");
+        el("a", { href: mailto, textContent: "메일 앱으로 보내세요" }), ".");
     }
-    $("write-send").disabled = false;
-    $("write-send").textContent = "보내기";
+    send.disabled = false;
+    send.textContent = sendLabel;
   };
 
   $("copyright").textContent = `© ${new Date().getFullYear()} ${S.name}`;
