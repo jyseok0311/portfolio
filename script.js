@@ -169,14 +169,6 @@
 
   $("mail").href = `mailto:${S.email}`;
   $("mail").textContent = S.email;
-  $("copy").onclick = async () => {
-    try {
-      await navigator.clipboard.writeText(S.email);
-      $("copy-status").textContent = "주소를 복사했습니다.";
-    } catch {
-      $("copy-status").textContent = "복사하지 못했습니다. 주소를 직접 선택해 복사하세요.";
-    }
-  };
   // 연락하기: 정적 페이지라 메일 전달은 Web3Forms가 맡는다. 키가 없으면 방문자의 메일 앱을 연다.
   const form = $("write-form"), status = $("write-status"), send = $("write-send");
   const sendLabel = S.mailKey ? "보내기" : "메일 앱으로 보내기";
