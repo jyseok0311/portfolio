@@ -419,9 +419,9 @@ addEventListener('blur',release);
 const SCN={
  lines:{w:1.5,h:1.15,side:1,dim:1,mdim:1,my:.36,c:.3,yaw:-.25},
  ripple:{w:1.45,h:1.1,side:-1,dim:1,mdim:1,my:.36,c:.3,pit:.75},
- bloom:{w:1.3,h:1.3,side:1,dim:1,mdim:1,my:.36,c:.32,yaw:-.3},
+ bloom:{w:1.3,mw:1.5,h:1.3,side:1,dim:1,mdim:1,my:.36,c:.32,yaw:-.3},
  dots:{w:1.5,h:1.1,side:-1,dim:1,mdim:1,my:.36,c:.32,yaw:.35},
- helix:{w:.85,h:1.55,side:-1,dim:1,mdim:.16,my:0,c:.24},
+ helix:{w:.85,h:1.55,side:-1,dim:1,mdim:1,my:.36,c:.24},
  field:{w:2.4,h:1.2,side:0,dim:.3,mdim:.2,my:-.3,y:-.35,c:.8,pit:.42},
  word:{w:2.8,h:.9,side:0,dim:1,mdim:1,my:.36,y:.38,c:.34}};
 let scn=null,sceneKey='hero',par=0,parTo=0,offX=0,pulse=0,stale=false;const bank={};
@@ -489,9 +489,9 @@ function frame(dt){
  const ez=k=>1-Math.exp(-dt*k),sp=1+.16*mean();
  paper+=(paperTo-paper)*ez(3.5);
  syl.forEach((s,i)=>{s.b+=(s.to-s.b)*ez(s.to?2.6:3.2);s.e*=Math.exp(-dt*2.6);slotU.set([s.x*sp,s.y*sp,s.z*s.b*2,s.b],i*4);enU[i]=s.e});
- par+=(parTo-par)*ez(8);
+ par+=(parTo*(scn&&sceneKey!=='word'&&innerWidth<=860?1.8:1)-par)*ez(8); // 휴대폰에서는 글과 함께 움직여 제목과 겹치지 않게 한다
  if(scn){
-  const c=scn,wide=innerWidth>860,asp=innerWidth/innerHeight,half=wide?Math.max(c.h/.74,c.w/((c.side?.47:.88)*asp)):Math.max(c.h/.42,c.w/(.84*asp)),k=ez(2.4),dr=calm?0:1;
+  const c=scn,wide=innerWidth>860,asp=innerWidth/innerHeight,half=wide?Math.max(c.h/.74,c.w/((c.side?.47:.88)*asp)):Math.max(c.h/.42,(c.mw||c.w)/(.84*asp)),k=ez(2.4),dr=calm?0:1;
   slotU.set([0,0,0,0],0);pulse*=Math.exp(-dt*1.6);enU[0]=pulse;
   cam.x-=cam.x*k;cam.y-=cam.y*k;cam.z-=cam.z*k;cam.d+=(half*F-cam.d)*k;
   cam.yaw+=((c.yaw||0)+dr*.2*Math.sin(T*.35)+parTo*.9-cam.yaw)*ez(3);cam.pit+=((c.pit||0)+dr*.07*Math.sin(T*.27)-cam.pit)*ez(3);

@@ -6,6 +6,17 @@ const TO = "seokay85@gmail.com";
 const FROM = "포트폴리오 홈페이지 <onboarding@resend.dev>";
 const ORIGINS = ["https://jyseok-portfolio.vercel.app", "https://jyseok0311.github.io"];
 
+// 반복 전송 막기: 한 사람은 10분에 3통, 모두 합쳐 1시간에 20통까지.
+// 서버가 켜져 있는 동안의 기억이라 완벽하지는 않지만, Resend의 하루 100통 한도를 한꺼번에 쓰는 일을 줄인다.
+const MINUTE = 60_000, sent = [];
+const tooMany = (ip) => {
+  const now = Date.now();
+  while (sent.length && now - sent[0].at > 60 * MINUTE) sent.shift();
+  if (sent.length >= 20 || sent.filter((s) => s.ip === ip && now - s.at < 10 * MINUTE).length >= 3) return true;
+  sent.push({ ip, at: now });
+  return false;
+};
+
 const reply = (request, status, body) => {
   const origin = request.headers.get("origin");
   const headers = { "Content-Type": "application/json", "Cache-Control": "no-store", Vary: "Origin" };
@@ -34,6 +45,8 @@ export async function POST(request) {
   }
   // 사람에게는 보이지 않는 칸이 채워졌으면 자동 입력으로 보고 버린다
   if (data.botcheck) return reply(request, 200, { ok: true });
+  const ip = (request.headers.get("x-forwarded-for") || "").split(",")[0].trim();
+  if (tooMany(ip)) return reply(request, 429, { error: "too-many" });
 
   try {
     const res = await fetch("https://api.resend.com/emails", {

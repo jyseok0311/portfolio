@@ -12,7 +12,11 @@
   document.title = `${S.name} 포트폴리오`;
   document.querySelectorAll("[data-text]").forEach((n) => { n.textContent = S[n.dataset.text]; });
 
-  const picture = (p) => el("img", { className: "picture", src: p.image, alt: `${p.title} 화면`, loading: "lazy" });
+  // 상세 창을 열면 주소가 project/<id>/로 바뀌므로, 그림 주소는 처음 주소를 기준으로 정해 둔다.
+  const ROOT = new URL(".", location.href).href;
+  const file = (f) => new URL(f, ROOT).href;
+  document.querySelector('link[rel="icon"]').href = file("favicon.svg");
+  const picture = (p) => el("img", { className: "picture", src: file(p.image), alt: `${p.title} 화면`, loading: "lazy" });
 
   // 뒤로 가기: 창이나 메뉴를 열 때 방문 기록을 하나 남겨, 뒤로 가면 페이지를 떠나지 않고 열린 것만 닫는다.
   const layer = () => history.state?.layer;
@@ -42,7 +46,8 @@
     if (layer()) addEventListener("popstate", () => setTimeout(() => { cancelAnimationFrame(pin); go(); }, 60), { once: true }); else go();
   };
   const show = (id, hash) => { enter(id, hash); $(id).showModal(); };
-  const linked = () => S.projects.find((p) => p.id && location.hash === `#project/${p.id}`);
+  // 상세 창의 주소는 build.mjs가 만든 project/<id>/ 페이지다. 그대로 보내면 받는 쪽에 그 프로젝트의 미리보기가 나온다.
+  const linked = () => S.projects.find((p) => p.id && (location.hash === `#project/${p.id}` || location.pathname.endsWith(`/project/${p.id}/`)));
 
   // 프로젝트 상세
   const openProject = (p, toPress) => {
@@ -50,9 +55,9 @@
     $("detail-title").textContent = p.title;
     const body = $("detail-body");
     body.replaceChildren(...(p.image ? [picture(p)] : []), el("p", { className: "lead", textContent: p.summary }),
-      ...(p.shot ? [el("img", { className: "shot", src: p.shot, alt: p.shotAlt || `${p.title} 화면`, width: 1280, height: 640 })] : []),
-      ...(p.poster ? [el("a", { className: "poster", href: p.poster, target: "_blank", rel: "noopener", title: "포스터 크게 보기" },
-        el("img", { src: p.poster, alt: p.posterAlt || `${p.title} 포스터`, width: 1400, height: 1980 }),
+      ...(p.shot ? [el("img", { className: "shot", src: file(p.shot), alt: p.shotAlt || `${p.title} 화면`, width: 1280, height: 640 })] : []),
+      ...(p.poster ? [el("a", { className: "poster", href: file(p.poster), target: "_blank", rel: "noopener", title: "포스터 크게 보기" },
+        el("img", { src: file(p.poster), alt: p.posterAlt || `${p.title} 포스터`, width: 1400, height: 1980 }),
         el("span", { textContent: "포스터 크게 보기" }))] : []));
     [["풀려던 문제", p.problem], ["한 일", p.work], ["달라진 점", p.result]].forEach(([h, text]) => {
       if (text) body.append(el("div", { className: "part" }, el("h3", { textContent: h }), el("p", { textContent: text })));
@@ -66,7 +71,7 @@
         el("a", { href: n.url, target: "_blank", rel: "noopener" },
           el("strong", { textContent: n.title }),
           el("span", { textContent: n.from }), el("span", { textContent: n.date }))))));
-    if (!$("detail").open) show("detail", p.id && `#project/${p.id}`);
+    if (!$("detail").open) show("detail", p.id && file(`project/${p.id}/`));
     body.parentElement.scrollTop = 0;
     if (toPress) { $("press").focus({ preventScroll: true }); $("press").scrollIntoView(); }
   };
@@ -220,11 +225,11 @@
   addEventListener("resize", moveDrop);
 
   // 경력, 글, 연락처
-  S.career.forEach((c) => $("career-list").append(el("li", {},
+  $("career-list").replaceChildren(...S.career.map((c) => el("li", {},
     el("span", { textContent: c.period }),
     el("div", {}, el("strong", { textContent: c.title }), el("span", { textContent: c.detail })))));
 
-  S.posts.forEach((p) => $("posts").append(el("li", {},
+  $("posts").replaceChildren(...S.posts.map((p) => el("li", {},
     p.url
       ? el("a", { className: "post-title", href: p.url, textContent: p.title })
       : el("span", { className: "post-title", textContent: p.title }),
@@ -262,6 +267,7 @@
     send.disabled = true;
     send.textContent = "보내는 중";
     status.replaceChildren();
+    let busy = false;
     try {
       const res = await fetch(S.mailApi, {
         method: "POST",
@@ -269,12 +275,13 @@
         body: JSON.stringify({ email, message, botcheck: form.elements.botcheck.value }),
         signal: AbortSignal.timeout?.(20000),
       });
+      if (res.status === 429) busy = true;
       if (!res.ok) throw new Error(res.status);
       form.hidden = true;
       status.textContent = `메일을 보냈습니다. ${email} 주소로 답장드리겠습니다.`;
     } catch (err) {
       console.warn("메일 전달 실패:", err.message);
-      status.replaceChildren("메일을 보내지 못했습니다. 적은 내용은 그대로 있으니 다시 보내거나 ",
+      status.replaceChildren(busy ? "짧은 시간에 여러 번 보내 잠시 막혔습니다. 적은 내용은 그대로 있으니 10분쯤 뒤에 다시 보내거나 " : "메일을 보내지 못했습니다. 적은 내용은 그대로 있으니 다시 보내거나 ",
         el("a", { href: mailto, textContent: "메일 앱으로 보내세요" }), ".");
     }
     send.disabled = false;

@@ -1,5 +1,6 @@
 // 이 파일만 고치면 홈페이지 내용이 바뀝니다.
 // 따옴표 안의 글자만 바꾸고, 쉼표와 괄호는 그대로 두세요.
+// 고친 다음 "node build.mjs"를 실행하면 검색과 미리보기에 쓰이는 페이지도 새 내용으로 바뀝니다.
 
 window.SITE = {
   name: "석재영",
@@ -26,7 +27,8 @@ window.SITE = {
     { label: "GitHub", url: "https://github.com/jyseok0311" }
   ],
 
-  // id: 프로젝트를 바로 여는 주소에 쓰는 영문 이름. 예: 홈페이지 주소 뒤에 #project/ai-maestro
+  // id: 프로젝트를 바로 여는 주소에 쓰는 영문 이름. 예: 홈페이지 주소 뒤에 project/ai-maestro/
+  //     새 프로젝트는 미리보기 그림 images/share/<id>.jpg(1200×630)도 넣으세요.
   // kind: "업무" 또는 "개인". 화면 아래 메뉴에서 나눠 볼 때 쓰입니다.
   // cover: 프로젝트를 지날 때 입자가 모이는 모양.
   //   lines(정돈되는 줄), ripple(물결), bloom(겹친 고리), dots(점 격자), helix(나선) 중 하나
