@@ -82,6 +82,13 @@ form{width:min(520px,100%)}
 body.play header{opacity:1;pointer-events:auto}
 @media(max-width:1180px){header{left:0;right:0;bottom:84px;padding:0;justify-content:center}header nav button{height:44px}#cap{bottom:146px}}
 @media(max-width:760px){#cap{left:12px;right:12px;bottom:140px;width:auto}#dock{padding:0 12px 14px}header{bottom:80px}}
+/* 키가 작은 휴대폰에서는 풀이를 가로로 나란히 놓고 핵심만 보여 준다 */
+@media(max-width:760px) and (max-height:759px){
+ #cap{padding:8px 12px;bottom:134px}
+ #cap:not(:empty):not(:has(.bar)){display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:0 10px}
+ #cap div{display:block;border:0;padding:0;font-size:13px;line-height:1.35}
+ #cap b{font-size:20px}#cap br,#cap span{display:none}
+}
 /* 창이 좁으면 풀이가 꽃 글자 위에 겹치므로 입력창 위에 낮은 판으로 놓는다 */
 @media(min-width:761px) and (max-width:1180px){
  #cap{left:0;right:0;width:fit-content;max-width:calc(100vw - 32px);margin:auto;bottom:136px;padding:8px 18px;border-radius:14px;background:var(--plate)}
@@ -285,7 +292,7 @@ void main(){
 }`,`out vec4 o;void main(){o=vec4(0);}`,['oP','oV']);
 
 const PT=prog(`
-in vec3 pos,vel; in vec4 met; uniform mat3 view; uniform vec3 tgt; uniform float dist,F,asp,H,cnt,foc,T,paper,off,offx,fo,dim; uniform float en[32]; uniform vec3 pal[12];
+in vec3 pos,vel; in vec4 met; uniform mat3 view; uniform vec3 tgt; uniform float dist,F,asp,H,cnt,foc,T,paper,off,offx,fo,dim,flr; uniform float en[32]; uniform vec3 pal[12];
 out vec3 col; out float al;
 void main(){
  vec3 p=view*(pos-tgt); float z=dist-p.z;
@@ -300,6 +307,7 @@ void main(){
  if(!dust&&met.y>2.5&&met.y<3.5)a*=.75+1.1*pow(.5+.5*sin(T*2.6+sd*900.),10.);
  if(met.w>.5&&met.w<1.5)a*=1.25; if(met.w>1.5&&met.w<2.5)a*=1.4;
  a*=mix(1.,1.35,paper); if(!dust&&fo>-.5&&abs(met.x-fo)>.5)a*=dim;
+ a*=smoothstep(flr,flr+.07,gl_Position.y/gl_Position.w); // 풀이 상자 뒤로는 비치지 않게 한다
  gl_PointSize=min(S,60.); al=a*(s*s)/(S*S);
  col=mix(pal[e],pal[e+6],paper); col*=mix(.8+.4*fract(sd*31.),1.,paper);
 }`,`
@@ -523,9 +531,16 @@ const btn=()=>{$('go').textContent=playing?'멈추기':'울리기';document.body
 function play(){stop();want.yaw=want.pit=0;want.zoom=1;syl.forEach(s=>s.to=0);ev=[];let t=.7;raw.forEach(c=>{if(c===null)t+=.4;else{ev.push([t,c]);t+=syl[c].fin.length?1.25:1.0}});ev.push([t+.7,-1]);ei=0;p0=T;playing=true;if(ac&&drone)drone.gain.setTargetAtTime(.13,ac.currentTime,1);btn()}
 function stop(){if(playing&&ac&&drone)drone.gain.setTargetAtTime(0,ac.currentTime,.8);playing=false;btn()}
 function ring1(i,snd=true){const s=syl[i];s.to=1;s.e=1;focus=i;caption(s);if(snd)sound(s)}
+// 휴대폰에서 꽃 글자가 쓸 수 있는 자리: 소개 글 아래부터 풀이 상자(없으면 버튼) 위까지
+let bandT=-9,capH=0,flr=-1.3,flrTo=-1.3;const band={mid:0,h:.4};
+function fitBand(){
+ if(Math.abs(T-bandT)<.12)return;bandT=T;const H=innerHeight,h=capS?$('cap').offsetHeight:0;flrTo=h?1-2*$('cap').offsetTop/H:-1.3;capH=playing?Math.max(capH,h):h;
+ let top=H*.33;try{top=parent.document.querySelector('.hero-text').getBoundingClientRect().bottom+parent.scrollY}catch{}
+ const bot=H-(capH?(H<760?134:140)+capH:128);
+ top=Math.min(top+10,bot-90);band.mid=1-(top+bot-10)/H;band.h=(bot-10-top)/H}
 let compose=false; // 휴대폰 키보드가 올라와 화면이 낮아진 상태
 const F=1/Math.tan(17*Math.PI/180);
-function overview(){const asp=innerWidth/innerHeight,sp=1+.16*mean();return Math.max(view.h*sp*F/2/(compose?.38:mobile?.36:.46),view.w*sp*F/2/asp/.93,3.3)+.3}
+function overview(){const asp=innerWidth/innerHeight,sp=1+.16*mean();return Math.max(view.h*sp*F/2/(compose?.38:innerWidth<=760?band.h*.9:mobile?.36:.46),view.w*sp*F/2/asp/.93,3.3)+.3}
 const mean=()=>syl.reduce((a,s)=>a+s.b,0)/syl.length;
 function frame(dt){
  T+=dt;
@@ -539,17 +554,17 @@ function frame(dt){
   slotU.set([0,0,0,0],0);pulse*=Math.exp(-dt*1.6);enU[0]=pulse;
   cam.x-=cam.x*k;cam.y-=cam.y*k;cam.z-=cam.z*k;cam.d+=(half*F-cam.d)*k;
   cam.yaw+=((c.yaw||0)+dr*.2*Math.sin(T*.35)+parTo*.9-cam.yaw)*ez(3);cam.pit+=((c.pit||0)+dr*.07*Math.sin(T*.27)-cam.pit)*ez(3);
-  offs+=((wide?c.y||0:c.my)-offs)*k;offX+=((wide?c.side*.48:0)-offX)*k;
+  flr=-1.3;offs+=((wide?c.y||0:c.my)-offs)*k;offX+=((wide?c.side*.48:0)-offX)*k;
   lastF=99;dim+=((wide?c.dim:c.mdim)-dim)*ez(4);return}
- offX-=offX*ez(2.4);
+ offX-=offX*ez(2.4);if(innerWidth<=1180)fitBand();else flrTo=-1.3;flr+=(flrTo-flr)*ez(7);
  const f=focus>=0&&syl[focus],near=f&&!(playing&&calm);
- const wide=innerWidth>760,shift=near&&wide?-.32:0, D=(near?(wide?4.3:Math.max(5.2,4.4*Math.min(1.6,.62*innerHeight/innerWidth))):overview())*want.zoom,k=ez(near?2.4:1.7);
+ const wide=innerWidth>760,shift=near&&wide?-.32:0, D=(near?(wide?4.3:Math.max(5.2,.95*F/band.h)):overview())*want.zoom,k=ez(near?2.4:1.7);
  const drift=calm?0:1;
  cam.x+=((near?f.x*sp+shift:0)-cam.x)*k;cam.y+=((near?f.y*sp:0)-cam.y)*k;cam.z+=((near?f.z*2:0)-cam.z)*k;cam.d+=(D-cam.d)*k;
  const yw=want.yaw+drift*(playing&&near?(focus%2?.26:-.26):.12*Math.sin(T*.23)),pt=want.pit+drift*.05*Math.sin(T*.31);
  if(focus>=0)lastF=focus;dim+=((near?(wide?.45:.1):1)-dim)*ez(4);
  cam.yaw+=(yw-cam.yaw)*ez(3);cam.pit+=(pt-cam.pit)*ez(3);
- offs+=((compose?82/innerHeight:wide?(near?0:-.06):near?-.1:-.2)-offs)*ez(compose?5:2);
+ offs+=((compose?82/innerHeight:wide?(near?0:-.06):band.mid)-offs)*ez(compose?5:2);
 }
 function mat(){const a=cam.yaw,b=cam.pit,c=Math.cos(a),s=Math.sin(a),C=Math.cos(b),S=Math.sin(b);return [[c,0,-s],[s*S,C,c*S],[s*C,-S,c*C]]} // 행
 const PAL=new Float32Array([.22,.78,.56, 1,.34,.24, 1,.6,.3, .82,.78,1, .44,.34,1, 1,.9,.82,  .0,.42,.33, .8,.09,.06, .84,.52,.02, .42,.43,.47, .07,.14,.56, .1,.09,.08]);
@@ -561,7 +576,7 @@ function draw(dt){
  gl.enable(gl.RASTERIZER_DISCARD);for(let i=0;i<st;i++){gl.bindVertexArray(VA[cur]);gl.bindTransformFeedback(gl.TRANSFORM_FEEDBACK,TF[1-cur]);gl.beginTransformFeedback(gl.POINTS);gl.drawArrays(gl.POINTS,0,N);gl.endTransformFeedback();gl.bindTransformFeedback(gl.TRANSFORM_FEEDBACK,null);cur=1-cur}gl.disable(gl.RASTERIZER_DISCARD);
  gl.bindFramebuffer(gl.FRAMEBUFFER,rt.s.f);gl.viewport(0,0,W,Hh);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);
  gl.useProgram(PT.p);const m=mat();gl.uniformMatrix3fv(PT.u('view'),false,[m[0][0],m[1][0],m[2][0],m[0][1],m[1][1],m[2][1],m[0][2],m[1][2],m[2][2]]);
- const U=(n,v)=>gl.uniform1f(PT.u(n),v);gl.uniform3f(PT.u('tgt'),cam.x,cam.y,cam.z);U('dist',cam.d);U('F',F);U('asp',W/Hh);U('H',Hh);U('cnt',scn?N*scn.c:cnt);U('foc',cam.d-.1);U('T',T);U('paper',paper);U('off',offs+par);U('offx',offX);U('fo',lastF);U('dim',dim);gl.uniform1fv(PT.u('en'),enU);gl.uniform3fv(PT.u('pal'),PAL);
+ const U=(n,v)=>gl.uniform1f(PT.u(n),v);gl.uniform3f(PT.u('tgt'),cam.x,cam.y,cam.z);U('dist',cam.d);U('F',F);U('asp',W/Hh);U('H',Hh);U('cnt',scn?N*scn.c:cnt);U('foc',cam.d-.1);U('T',T);U('paper',paper);U('off',offs+par);U('offx',offX);U('fo',lastF);U('dim',dim);U('flr',flr);gl.uniform1fv(PT.u('en'),enU);gl.uniform3fv(PT.u('pal'),PAL);
  gl.bindVertexArray(VA[cur]);gl.drawArrays(gl.POINTS,0,N);gl.disable(gl.BLEND);gl.bindVertexArray(empty);
  const bl=(src,dst,x,y)=>{pass(BL,dst.f,dst.w,dst.h,[['t',src.t]]);gl.uniform2f(BL.u('d'),x/dst.w,y/dst.h);gl.drawArrays(gl.TRIANGLES,0,3)};
  bl(rt.s,rt.a,1,0);bl(rt.a,rt.b,0,1);bl(rt.b,rt.c,1,0);bl(rt.c,rt.d,0,1);bl(rt.d,rt.c,2,0);bl(rt.c,rt.d,0,2);
