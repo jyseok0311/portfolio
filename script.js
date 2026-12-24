@@ -194,12 +194,13 @@
             el("h3", { textContent: p.title }),
             el("p", { className: "p-sub", textContent: p.summary }),
             el("p", { className: "p-meta" }, el("span", { textContent: `${p.kind} 프로젝트` }), el("span", { textContent: p.category }), el("span", { textContent: p.year })),
+            ...(p.coverNote && !p.image ? [el("p", { className: "p-note", textContent: `그림: ${p.coverNote}` })] : []),
             acts));
         if (p.image) li.append(picture(p));
         li.dataset.id = p.id || "";
         li.dataset.scene = p.image ? "field" : p.cover;
         // 물결, 점, 나선은 왼쪽에 모이므로 글을 오른쪽에 둔다.
-        if (["ripple", "dots", "helix"].includes(p.cover)) li.classList.add("right");
+        if (["ripple", "dots", "helix", "petals", "pairs", "cctv"].includes(p.cover)) li.classList.add("right");
         return li;
       }));
     syncScene();

@@ -128,6 +128,7 @@ header nav button::after,.tx::after,#go::after{content:"";position:absolute;inse
 <div id="no"><p>이 브라우저에서는 3D 화면(WebGL2)을 열 수 없습니다.<br>최신 Chrome, Edge, Safari에서 열어 주세요.</p></div>
 
 <script src="content.js"></script>
+<script src="shapes.js?v=1"></script>
 <script>
 {
 const $=i=>document.getElementById(i), TAU=Math.PI*2, clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
@@ -423,6 +424,14 @@ const SCN={
  dots:{w:1.5,h:1.1,side:-1,dim:1,mdim:1,my:.36,c:.32,yaw:.35},
  helix:{w:.85,h:1.55,side:-1,dim:1,mdim:1,my:.36,c:.24},
  field:{w:2.4,h:1.2,side:0,dim:.3,mdim:.2,my:-.3,y:-.35,c:.8,pit:.42},
+ // 실제 자료로 그리는 모양. live는 출렁임, j는 번짐
+ score:{w:1.6,mw:1.85,h:1.15,side:1,dim:1,mdim:1,my:.42,c:.3,yaw:-.3,pit:.22,live:.3,j:.007},
+ petals:{w:1.35,mw:1.6,h:1.35,side:-1,dim:1,mdim:1,my:.42,c:.24,yaw:.2,pit:.15,live:.3,j:.007},
+ weeks:{w:1.45,h:1.15,side:1,dim:1,mdim:1,my:.36,c:.24,pit:.8,live:.4,j:.005},
+ pairs:{w:1.35,mw:1.62,h:1.35,side:-1,dim:1,mdim:1,my:.42,c:.3,yaw:.25,live:.4,j:.005},
+ panel:{w:1.3,mw:1.75,h:1.5,side:1,dim:1,mdim:1,my:.42,c:.24,pit:.3,live:.15,j:.003},
+ cctv:{w:1.72,h:1.3,side:-1,dim:1,mdim:1,my:.36,c:.95,pit:.95,live:.1,j:.003},
+ campus:{w:1.8,h:1.15,side:1,dim:1,mdim:1,my:.36,c:.24,yaw:-.35,pit:.75,live:.06,j:.003},
  word:{w:2.8,h:.9,side:0,dim:1,mdim:1,my:.36,y:.38,c:.34}};
 let scn=null,sceneKey='hero',par=0,parTo=0,offX=0,pulse=0,stale=false;const bank={};
 const BB=new Float32Array(MAX*3);for(let i=0;i<BB.length;i++)BB[i]=R()*2-1;
@@ -434,7 +443,42 @@ function word(){
   for(const q of strokes(s)){const len=q[0]==='l'?Math.hypot(q[3]-q[1],q[4]-q[2])+.03:q[0]==='o'?TAU*q[3]:.18;sum+=len;
    out.push([q,x,sum,q[5]===0?s.on[0]:q[5]===4?(s.fin[q[6]]||s.fin[0])[0]:q[5]===3?5:(s.nums[q[6]]||s.nums[0])[2]])}x+=1.12}
  SCN.word.w=Math.max(1.2,x/2);WORD={out,sum,x};return WORD}
+const DATA=window.SHAPES||{},once=f=>{let v;return()=>v||(v=f())};
+const ball=(x,y,z,r,c)=>{const k=R()*2-1,a=TAU*R(),g=Math.sqrt(1-k*k)*r;return [x+Math.cos(a)*g,y+k*r,z+Math.sin(a)*g,c]};
+// 길이에 비례해 고르게 뿌리도록 선분에 누적 길이를 매긴다. 선분: [x,y,z,x,y,z,색]
+const lines=ls=>{let sum=0;const at=ls.map(l=>sum+=Math.hypot(l[3]-l[0],l[4]-l[1],l[5]-l[2]));return()=>{const v=R()*sum;let a=0,b=at.length-1;while(a<b){const m=a+b>>1;at[m]<v?a=m+1:b=m}const l=ls[a],p=R();return [l[0]+(l[3]-l[0])*p,l[1]+(l[4]-l[1])*p,l[2]+(l[5]-l[2])*p,l[6]]}};
+const CAMPUS=once(()=>{const C=DATA.campus,[x0,x1,z0,z1]=C.box,n=C.n,g=Uint8Array.from(atob(C.ground),c=>c.charCodeAt(0)),E=C.edge,K=1/335,cx=-330,cz=-267,low=105;
+ const h=(x,z)=>{const u=clamp((x-x0)/(x1-x0),0,.9999)*(n-1),v=clamp((z-z0)/(z1-z0),0,.9999)*(n-1),i=u|0,j=v|0,a=u-i,b=v-j,q=j*n+i;return (g[q]*(1-a)+g[q+1]*a)*(1-b)+(g[q+n]*(1-a)+g[q+n+1]*a)*b};
+ const inside=(x,z)=>{let r=false;for(let i=0,j=E.length-2;i<E.length;j=i,i+=2)if((E[i+1]>z)!==(E[j+1]>z)&&x<(E[j]-E[i])*(z-E[i+1])/(E[j+1]-E[i+1])+E[i])r=!r;return r};
+ const at=(x,y,z)=>[(x-cx)*K,(y-low)*K,(z-cz)*K],walls=[];
+ for(const b of C.buildings){const f=b[1],t=f+b[0]*4.2;for(let i=2,j=b.length-2;i<b.length;j=i,i+=2){const p=[b[j],b[j+1]],q=[b[i],b[i+1]];
+  walls.push([...at(p[0],t,p[1]),...at(q[0],t,q[1]),5],[...at(p[0],f,p[1]),...at(q[0],f,q[1]),2],[...at(q[0],f,q[1]),...at(q[0],t,q[1]),2])}}
+ return {h,inside,at,wall:lines(walls),box:C.box,E}});
 const SHAPE={
+ // 21명의 줄이 역량 평균 2.85점에서 3.94점으로 오른다. 옅은 가로줄은 1~5점
+ score(){const y=v=>(v-3)*.55;if(R()<.13){const v=1+(R()*5|0);return [R()*3-1.5,y(v),-.55,4]}
+  const i=R()*21|0,z=(i-10)*.05,q=R();if(q<.025)return ball(-1.4,y(2.85),z,.022,3);if(q<.06)return ball(1.4,y(3.94),z,.03,5);
+  const t=R(),e=t*t*(3-2*t);return [t*2.8-1.4,y(2.85+1.09*e)+.1*Math.sin(t*Math.PI)*Math.sin(t*9+i*.5),z,R()<t?2:1]},
+ // 꽃잎 다섯 장이 5점 만점. 마지막 꽃잎은 0.9만큼만 찬다. 수술 17개는 응답한 17명
+ petals(){const q=R();if(q<.13){const i=R()*17|0,a=TAU*i/17,p=R(),r=.1+.2*p;return R()<.45?ball(Math.cos(a)*.3,Math.sin(a)*.3,.3,.02,5):[Math.cos(a)*r,Math.sin(a)*r,.12+.18*p,2]}
+  const k=R()*5|0,edge=R()<.24,u=edge?R():(R()*26|0)/25,max=k===4?.9:1;let t=R();const w=x=>.44*Math.pow(Math.sin(Math.PI*Math.pow(x,.8)),.75),s=edge?(R()<.5?-1:1):u*2-1;
+  if(!edge)t*=max;const L=.16+1.12*t,W=w(t)*s,a=Math.PI/2-TAU*k/5,c=Math.cos(a),n=Math.sin(a);
+  return [c*L-n*W,n*L+c*W,.3*t*t-.22*s*s*w(t),edge?3:R()<t?1:4]},
+ // 구슬 50개가 50주. 열세 주(한 계절)마다 한 바퀴
+ weeks(){const pos=i=>{const a=TAU*i/13-1.2,r=.3+i*.0218;return [Math.cos(a)*r,.36-i*.012,Math.sin(a)*r]};if(R()<.2){const i=R()*49;return [...pos(i),4]}
+  let i;do i=R()*50|0;while(R()>.35+.65*i/49);const p=pos(i),r=.034+i*.0009;return ball(p[0],p[1],p[2],r,[3,4,2,1][i/13|0])},
+ // 22개 대학을 둘씩 모두 이은 231개 선
+ pairs(){const at=i=>{const a=TAU*i/22;return [Math.cos(a)*1.25,Math.sin(a)*1.25,.22*Math.sin(a*3)]},i=R()*22|0;if(R()<.2){const p=at(i);return ball(...p,.05,5)}
+  const d=1+(R()*21|0),a=at(i),b=at((i+d)%22),t=R(),g=Math.min(d,22-d);return [a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t,g>8?1:g>4?3:4]},
+ // 고리 11개가 2015~2025년, 고리 위의 점 하나가 그해 한 대학. 자료가 없는 자리는 비어 있다
+ panel(){const P=DATA.panel;let i,y;do{i=R()*P.length|0;y=R()*11|0}while(!(P[i][1]>>y&1));const a=TAU*i/P.length+1.2,r=1.02;return ball(Math.cos(a)*r,(y-5)*.205,Math.sin(a)*r,.011,[2,4,0,5][P[i][0]])},
+ // 부산시 CCTV의 실제 위치. 점은 일반 355곳, 기둥은 스마트교차로 138곳
+ cctv(){const s=R()<.5,A=s?DATA.smart:DATA.cctv,i=(R()*A.length/2|0)*2,x=A[i]*.0001*90.7/13.2,z=-A[i+1]*.0001*111/13.2;
+  if(!s)return ball(x,0,z,.012,R()<.5?4:3);return R()<.4?ball(x,.17,z,.014,2):[x,.17*R(),z,1]},
+ // 장전캠퍼스의 건물과 등고선
+ campus(){const C=CAMPUS(),q=R();if(q<.58)return C.wall();const [x0,x1,z0,z1]=C.box;
+  if(q<.68){const E=C.E,i=(R()*E.length/2|0)*2,j=(i+2)%E.length,t=R(),x=E[i]+(E[j]-E[i])*t,z=E[i+1]+(E[j+1]-E[i+1])*t;return [...C.at(x,C.h(x,z),z),0]}
+  for(;;){const x=x0+(x1-x0)*R(),z=z0+(z1-z0)*R();if(!C.inside(x,z))continue;const h=C.h(x,z),g=Math.hypot(C.h(x+8,z)-h,C.h(x,z+8)-h)/8,o=Math.abs(h/8-Math.round(h/8))*8;if(o<Math.max(.12,g*1.6))return [...C.at(x,h,z),R()<.5?0:4]}},
  lines(){const i=R()*24|0,t=R(),l=Math.pow(1-t,1.7);return [t*3-1.5,(i-11.5)*.094+l*(.36*Math.sin(t*10+i*.33)+.13*Math.sin(t*24-i*.5)),l*.75*Math.sin(t*7+i*.45),R()<t?2:1]},
  ripple(){const i=1+Math.sqrt(R())*17|0,r=i*.083,a=TAU*R();if(R()<.05){const c=R()*2-1,g=Math.sqrt(1-c*c)*.09;return [Math.cos(a)*g,.5+c*.09,Math.sin(a)*g,2]}return [Math.cos(a)*r,.42*Math.cos(r*7.5)*Math.exp(-r*1.3),Math.sin(a)*r,i%4===0?3:4]},
  bloom(){const i=R()*36|0,f=i*Math.PI/36,a=TAU*R(),x=Math.cos(a)*1.28,y=Math.sin(a)*.44;return [x*Math.cos(f)-y*Math.sin(f),x*Math.sin(f)+y*Math.cos(f),.42*Math.sin(a*2+f*2),[1,3,2][i%3]]},
@@ -444,10 +488,10 @@ const SHAPE={
  word(){const W=WORD||word(),v=R()*W.sum;let e=W.out[0];for(e of W.out)if(e[2]>=v)break;const q=e[0],a=TAU*R(),p=R();let x,y;
   if(q[0]==='l'){x=q[1]+(q[3]-q[1])*p;y=q[2]+(q[4]-q[2])*p}else if(q[0]==='o'){x=q[1]+Math.cos(a)*q[3];y=q[2]+Math.sin(a)*q[3]}else{const r=q[3]*Math.sqrt(p);x=q[1]+Math.cos(a)*r;y=q[2]+Math.sin(a)*r}
   return [x+e[1]-(W.x-.12)/2+jit(.03),.5-y+jit(.03),jit(.05),e[3]]}};
-function build(key){const g=new Float32Array(MAX*3),m=new Float32Array(MAX*4),fn=SHAPE[key];
+function build(key){const g=new Float32Array(MAX*3),m=new Float32Array(MAX*4),fn=SHAPE[key],jt=SCN[key].j||.012;
  for(let i=0;i<MAX;i++){const j=i*3,k=i*4,dust=i%50===0;m[k+2]=R();
   if(dust){g[j]=BB[j]*7;g[j+1]=BB[j+1]*4;g[j+2]=BB[j+2]*5;m[k]=-1;m[k+1]=R()*5|0;m[k+3]=9}
-  else{const q=fn();g[j]=q[0]+jit(.012);g[j+1]=q[1]+jit(.012);g[j+2]=q[2]+jit(.012);m[k+1]=q[3]}}
+  else{const q=fn();g[j]=q[0]+jit(jt);g[j+1]=q[1]+jit(jt);g[j+2]=q[2]+jit(jt);m[k+1]=q[3]}}
  return {g,m}}
 const send=(b,a,n)=>{gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferSubData(gl.ARRAY_BUFFER,0,a,0,N*n)};
 function go(key){
@@ -513,7 +557,7 @@ let lastF=-1,dim=1;
 let stir=0,ray=[[0,0,9],[0,0,-1]];
 function pass(p,dst,w,h,tex){gl.useProgram(p.p);gl.bindFramebuffer(gl.FRAMEBUFFER,dst);gl.viewport(0,0,w,h);tex.forEach(([n,t],i)=>{gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,t);gl.uniform1i(p.u(n),i)})}
 function draw(dt){
- const st=Math.max(1,Math.ceil(dt/.017));gl.useProgram(SIM.p);gl.uniform4fv(SIM.u('slot'),slotU);gl.uniform1fv(SIM.u('en'),enU);gl.uniform1f(SIM.u('T'),T);gl.uniform1f(SIM.u('dt'),dt/st);gl.uniform1f(SIM.u('stir'),stir);gl.uniform1f(SIM.u('live'),scn?1:0);gl.uniform3fv(SIM.u('ro'),ray[0]);gl.uniform3fv(SIM.u('rd'),ray[1]);
+ const st=Math.max(1,Math.ceil(dt/.017));gl.useProgram(SIM.p);gl.uniform4fv(SIM.u('slot'),slotU);gl.uniform1fv(SIM.u('en'),enU);gl.uniform1f(SIM.u('T'),T);gl.uniform1f(SIM.u('dt'),dt/st);gl.uniform1f(SIM.u('stir'),stir);gl.uniform1f(SIM.u('live'),scn?scn.live??1:0);gl.uniform3fv(SIM.u('ro'),ray[0]);gl.uniform3fv(SIM.u('rd'),ray[1]);
  gl.enable(gl.RASTERIZER_DISCARD);for(let i=0;i<st;i++){gl.bindVertexArray(VA[cur]);gl.bindTransformFeedback(gl.TRANSFORM_FEEDBACK,TF[1-cur]);gl.beginTransformFeedback(gl.POINTS);gl.drawArrays(gl.POINTS,0,N);gl.endTransformFeedback();gl.bindTransformFeedback(gl.TRANSFORM_FEEDBACK,null);cur=1-cur}gl.disable(gl.RASTERIZER_DISCARD);
  gl.bindFramebuffer(gl.FRAMEBUFFER,rt.s.f);gl.viewport(0,0,W,Hh);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);
  gl.useProgram(PT.p);const m=mat();gl.uniformMatrix3fv(PT.u('view'),false,[m[0][0],m[1][0],m[2][0],m[0][1],m[1][1],m[2][1],m[0][2],m[1][2],m[2][2]]);

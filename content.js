@@ -31,7 +31,10 @@ window.SITE = {
   //     새 프로젝트는 미리보기 그림 images/share/<id>.jpg(1200×630)도 넣으세요.
   // kind: "업무" 또는 "개인". 화면 아래 메뉴에서 나눠 볼 때 쓰입니다.
   // cover: 프로젝트를 지날 때 입자가 모이는 모양.
-  //   lines(정돈되는 줄), ripple(물결), bloom(겹친 고리), dots(점 격자), helix(나선) 중 하나
+  //   실제 자료로 그린 모양(그 프로젝트에만 씁니다. 숫자가 바뀌면 flower.html의 같은 이름 부분도 고쳐야 합니다):
+  //   score, petals, weeks, pairs, panel, cctv, campus
+  //   어느 프로젝트에나 쓸 수 있는 모양: lines(정돈되는 줄), ripple(물결), bloom(겹친 고리), dots(점 격자), helix(나선) 중 하나
+  // coverNote: 입자 그림이 무엇을 나타내는지 알려 주는 한 줄.
   // image: 직접 찍은 사진이나 화면을 쓰려면 파일 이름을 적습니다. 예: "images/project1.jpg"
   // shot: 상세 창에만 보이는 결과물 화면(가로 세로 2:1). shotAlt에는 그 화면을 설명하는 글을 적습니다.
   // poster: 세로로 긴 포스터(A4 비율). 누르면 새 탭에서 크게 열립니다. posterAlt에는 설명을 적습니다.
@@ -46,7 +49,8 @@ window.SITE = {
       kind: "업무",
       category: "AI 교육",
       year: "2026",
-      cover: "bloom",
+      cover: "score",
+      coverNote: "빛줄기 21개는 참여자 21명, 높이는 역량 평균 2.85점에서 3.94점",
       image: "",
       summary: "행정 실무자 21명이 자기 업무용 AI 도구를 직접 만든 5개월 과정",
       problem: "AI 활용이 개인 수준에 머물렀고, 기존 교육은 실제 업무와 잘 이어지지 않았습니다.",
@@ -78,7 +82,8 @@ window.SITE = {
       kind: "업무",
       category: "AI 교육",
       year: "2026",
-      cover: "lines",
+      cover: "petals",
+      coverNote: "꽃잎 다섯 장이 5점 만점, 채워진 만큼이 만족도 4.90점",
       image: "",
       summary: "실·과장이 AI로 보고서와 보도자료를 직접 만들어 본 이틀 과정",
       problem: "실무자 교육에 이어, 부서의 AI 활용을 이끌 관리자도 AI를 직접 써 볼 자리가 필요했습니다.",
@@ -104,7 +109,8 @@ window.SITE = {
       kind: "업무",
       category: "정책 연구",
       year: "2026",
-      cover: "ripple",
+      cover: "weeks",
+      coverNote: "구슬 50개는 지금까지 낸 50주분",
       image: "",
       summary: "정부와 대학의 AI 정책을 매주 정리하는 분석보고",
       problem: "AI 정책과 사업 소식이 여러 기관에 흩어져 있어 대학에 필요한 내용을 가려내기 어려웠습니다.",
@@ -118,7 +124,8 @@ window.SITE = {
       kind: "업무",
       category: "정책 연구",
       year: "2024",
-      cover: "bloom",
+      cover: "pairs",
+      coverNote: "점 22개는 비교한 대학, 선은 대학과 대학을 이은 것",
       image: "",
       summary: "부산·울산·경남 22개 대학의 학생, 취업, 연구를 견준 분석",
       problem: "지역 안에서 부산대가 맡은 역할과 강점을 판단할 기초 자료가 필요했습니다.",
@@ -134,7 +141,8 @@ window.SITE = {
       kind: "개인",
       category: "데이터 분석",
       year: "2026",
-      cover: "helix",
+      cover: "panel",
+      coverNote: "고리 11개는 2015~2025년, 점 2,049개는 대학별 관측치",
       image: "",
       summary: "전국 4년제 대학 11년 자료를 살펴보는 박사논문 데이터 현황판",
       problem: "연도마다 나뉜 대학 통계를 하나로 이어, 빠진 값과 표본 구성을 확인해야 했습니다.",
@@ -150,7 +158,8 @@ window.SITE = {
       kind: "개인",
       category: "웹 서비스",
       year: "2026",
-      cover: "ripple",
+      cover: "cctv",
+      coverNote: "실제 위치. 점은 일반 CCTV 355곳, 기둥은 스마트교차로 138곳",
       image: "",
       summary: "부산시 공개 교통 CCTV를 여러 대 동시에 보는 웹앱",
       problem: "기존 사이트에서는 CCTV를 한 번에 하나씩만 볼 수 있었습니다.",
@@ -166,7 +175,8 @@ window.SITE = {
       kind: "개인",
       category: "웹 서비스",
       year: "2026",
-      cover: "dots",
+      cover: "campus",
+      coverNote: "실제 땅 높이와 건물 140동. 지도 자료 © OpenStreetMap",
       image: "",
       summary: "브라우저에서 걸어 다니는 부산대 장전캠퍼스 3D 지도",
       problem: "캠퍼스에 와 보지 않은 사람도 건물과 길, 지형을 직접 걷듯 볼 수 있는 화면을 만들고 싶었습니다.",

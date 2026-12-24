@@ -25,7 +25,7 @@ const fill = (tag, attr, html) => swap(new RegExp(`(<${tag}\\b[^>]*${attr}[^>]*>
 for (const [, tag, key] of page.matchAll(/<(\w+)[^>]*data-text="(\w+)"/g)) fill(tag, `data-text="${key}"`, esc(S[key]));
 const meta = (p) => `<p class="p-meta"><span>${p.kind} 프로젝트</span><span>${esc(p.category)}</span><span>${p.year}</span></p>`;
 fill("ul", 'id="project-list"', S.projects.map((p) => `
-        <li><div class="project-text"><h3>${esc(p.title)}</h3><p class="p-sub">${esc(p.summary)}</p>${meta(p)}<div class="p-acts"><a class="button" href="project/${p.id}/" aria-label="${esc(p.title)} 자세히 보기">자세히 보기</a></div></div></li>`).join("") + "\n      ");
+        <li><div class="project-text"><h3>${esc(p.title)}</h3><p class="p-sub">${esc(p.summary)}</p>${meta(p)}${p.coverNote && !p.image ? `<p class="p-note">그림: ${esc(p.coverNote)}</p>` : ""}<div class="p-acts"><a class="button" href="project/${p.id}/" aria-label="${esc(p.title)} 자세히 보기">자세히 보기</a></div></div></li>`).join("") + "\n      ");
 fill("ol", 'id="career-list"', S.career.map((c) => `
           <li><span>${esc(c.period)}</span><div><strong>${esc(c.title)}</strong><span>${esc(c.detail)}</span></div></li>`).join("") + "\n        ");
 fill("ul", 'id="posts"', S.posts.map((p) => `

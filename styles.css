@@ -173,6 +173,8 @@ h1 { font-size: clamp(38px, 5vw, 78px); line-height: 1.22; letter-spacing: -0.04
 .project-text h3 { font-size: clamp(38px, 4.6vw, 72px); line-height: 1.22; }
 .p-sub { margin-top: 16px; font-size: 20px; }
 .p-meta { display: flex; gap: 20px; margin: 10px 0 28px; color: var(--soft); }
+.p-meta:has(+ .p-note) { margin-bottom: 12px; }
+.p-note { margin-bottom: 26px; color: var(--soft); font-size: 15px; line-height: 1.6; text-wrap: pretty; }
 .picture { display: block; width: 100%; border-radius: 8px; }
 li .picture { grid-column: 7 / span 6; grid-row: 1; max-height: 70vh; object-fit: cover; }
 li.right .picture { grid-column: 1 / span 6; }
